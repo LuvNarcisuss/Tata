@@ -1,0 +1,9 @@
+project_id = "Tata"
+
+[functions.tata-community]
+# The function verifies the bearer token with Supabase Auth before handling writes.
+verify_jwt = false
+
+[functions.tata-account-entry]
+# Pre-session requests are rate-limited. Creation requires an unexpired single-use offer.
+verify_jwt = false

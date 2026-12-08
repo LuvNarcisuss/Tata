@@ -1,0 +1,81 @@
+# Tata
+
+Tata is a native iPhone painting community built in SwiftUI for iOS 17 and later. Open `Tata.xcodeproj` and select the shared `Tata` scheme. The display name, product, target and scheme are Tata. The development bundle identifier is `app.tata.studio`. The signing team is unset.
+
+## Screen map
+
+Each number identifies a PNG in the Gesso design package and its same-named SVG artboard. The reference frame is 393 × 852 pt. Interactive controls, navigation, text, media, canvas and sheets are native views.
+
+The welcome and account screens precede the 21 artboards. Cold launch shows the Studio light artwork, the Tata wordmark and a single Welcome to Tata button. This button opens the login page. Returning artists see their saved email, a Continue button and a Sign in with another account link. Continue resumes the saved session and opens Gallery. Switching accounts signs out on this device and opens the empty email and password form. Signed-out visitors see that form immediately. The email form includes a Sign up link below the Sign in button. Switching forms keeps the email and consent choice and clears the password. Both forms require agreement to the current terms and privacy policy. A new email can start the same registration flow from either form. After tapping OK, the visitor can edit the original password and must enter it again. Successful registration signs the artist in and opens Gallery.
+
+| Artboard | Screen | Entry in Tata |
+| --- | --- | --- |
+| 01 Films | Process films | Swipe to browse. Search by title, caption, artist or handle. Tap an artist to see their works and films. Tap the heart to like or unlike. The plus button imports a private movie. Publish a supported MP4 from its action rail. Shared movies download from Storage and play in AVPlayer. |
+| 02 Gallery | Featured artwork and community grid | Gallery tab. Select a category, open the featured work or tap a grid tile. |
+| 03 Studio | Drawing in progress | Studio tab or Open in Studio on an existing draft. |
+| 04 Inbox | Pinned group and direct conversations | Inbox tab. Search by artist, group or message text. |
+| 05 Profile | My portfolio | Profile tab. Switch between Works, Saved and Liked in place. The gear opens Settings. Tap Followers or Following to browse artists. |
+| 06 Artwork | Selected artwork | Tap a Gallery, Discover, Saved or portfolio item. Conversation attachments also open their stored artwork snapshot. |
+| 07 Publish | Publication form | Studio → Continue. Edit the title, caption, category and medium. Offline saves retain the editable drawing. |
+| 08 Conversation | Artist conversation | Read an existing conversation. Mutual followers can also start one from an artist profile or artwork and send text or artwork. |
+| 09 Film comments | Comment sheet | Films → Comments. Comments on private imports stay on the device. Shared films support timestamped comments and replies. |
+| 10 Brushes | Brush library | Studio → current brush or brush icon. Apply the brush and pixel width. |
+| 11 Saved | Saved works and films | Profile → Saved shows the collection below the profile tabs. Tap an artwork for its details or a film for playback. |
+| 12 Drafts | Editable drawings | Profile → Drafts. Open a specific draft or start a new canvas. |
+| 13 Discover | Search and categories | Gallery → Search or View all. Search titles, media, artist names and handles. |
+| 14 New canvas | Format and paper setup | Studio → plus or Drafts → New canvas. |
+| 15 Palette | Color palette | Studio → color swatches. Select a color and tap Use color. |
+| 16 Layers | Layer selection and visibility | Studio → Layers. Add or select a layer, move it up or down, toggle visibility, adjust opacity or use Multiply. |
+| 17 New message | Mutual follows | Inbox → compose. Search mutual followers by name or username. |
+| 18 Edit profile | Portrait and profile fields | Profile → edit. The system photo picker supplies the portrait. |
+| 19 Blank canvas | Empty drawing surface | New canvas → Create canvas. Touch or drag directly on the paper to paint. |
+| 20 Published artwork | Confirmed publication | Opens after the service returns a matching publication receipt and local persistence succeeds. The same work appears in My portfolio. |
+| 21 Sketch circle | Group conversation | Inbox → pinned Sketch circle. Tap a shared sketch to view it. |
+
+### Login agreements
+
+The checkbox above Continue or Sign in starts unchecked. Beside it, a single sentence contains separate links to the two documents and wraps with the available width and text size. Each agreement opens in an offline PDF reader and Done returns to the same form. Registration uses the choice made on the sign-in form. Switching accounts or starting a new entry resets the checkbox. After authentication, Tata writes the first acceptance of each document revision to the account's local AgreementReceipts directory before opening Gallery.
+
+All iPhone and simulator builds use the December 8, 2026 English edition. The [Terms of Service](https://yuygizkrzsbuzcctogob.supabase.co/storage/v1/object/public/tata-legal/2026-12-08/TermsOfService.pdf) and [Privacy Policy](https://yuygizkrzsbuzcctogob.supabase.co/storage/v1/object/public/tata-legal/2026-12-08/PrivacyPolicy.pdf) are publicly readable before sign-in. The app bundles identical copies for offline reading. Agreement receipts bind the account to both PDF contents and versioned URLs. The editable English sources and reproducible release generator are in [Documentation/Agreements](Documentation/Agreements).
+
+## Drawing and local data
+
+The drawing surface accepts individual taps and continuous strokes. It stores normalized points, brush family, color, pixel width and eraser marks in ordered layers. Erasing affects the active layer. Undo and redo cover strokes and layer edits, including changes to stacking order, during the current editing session. The live canvas and saved previews composite layers with the same opacity and blend rules. Studio preserves the canvas ratio across iPhone sizes. Full-resolution export uses a 1600-pixel width and the selected aspect ratio.
+
+Creating a canvas saves the blank draft and its paper preview before switching the editor to it. Save draft writes editable layers, brush and eraser selection, and a JPEG preview under `Application Support/Tata/Accounts/<account ID>/Drawings`. The file is replaced atomically before Profile or Studio receives the saved value. Studio also saves pending changes on tab switches and backgrounding. On reopening, the stored drawing ID restores the selected document. The supplied Poppy and Hand studies begin with raster art from the design package. New marks remain editable as strokes.
+
+The local library stores the profile, likes, collections, comments, imported film metadata, messages and acknowledged publications. Imported videos are private copies in Application Support/Tata/Films. A message attachment captures its artwork and preview at composition time. Received attachments use the transmitted snapshot. Direct message read receipts compare the peer’s read position with the server timestamp of the message. The starter portfolio, artist credits and archived conversations come from the handoff. Profile counts use the portfolio and acknowledged follow relationships.
+
+## Media and service configuration
+
+The shared community catalog supplies playable films independently of the handoff. The design package supplies ten artwork images and four portraits. Cobalt coast has a poster. A matching licensed movie can be added as `cobalt-coast.mp4` in the target's Copy Bundle Resources. Files import supports private process videos. The app validates a video track, playability and finite duration, extracts its cover and uses AVPlayer for playback. Time, seeking and playback controls depend on player-item readiness. One player belongs to the visible film. Opening comments pauses it and preserves its position.
+
+Tata connects to the hosted Supabase project in Thingtill Org. The client uses the project's publishable key. Email and password authentication unlocks account profiles, saved works, likes, community film comments, publication, direct messages and Sketch circle. The Supabase Swift SDK manages authentication. The native service reads authorized PostgREST and Storage endpoints and submits publication and message requests to the Tata Edge Function.
+
+Each signed-in account has a separate device library. Data from earlier guest-enabled versions stays in its original local library. Artists confirm publication in Studio. Editable layers and private imported films stay on the device.
+
+The deployed schema, function, client configuration and verification record are described in [Supabase integration](Documentation/Supabase.md).
+
+## Design sources and verification
+
+The source handoff and original generation records are in the [Gesso design package](../UI%E8%AE%BE%E8%AE%A1%E5%9B%BE/Gesso/). The project includes its own copies of the production art and navigation glyphs. See `Documentation/Assets.csv` for asset paths, origin and file hashes. The launcher and the responsive gallery wordmark are specific to Tata. See `Documentation/Brand.md` for the icon generation record.
+
+Static inspection covered the project, scheme, resources, identifiers, brand strings and image dimensions. On December 8, 2026, the Supabase-connected Debug scheme built, installed and launched on Tata QA with Xcode 26.3. Gallery opened with the Tata wordmark. Simulator interaction covered account, messaging and publication entry points. See the [verification record](Documentation/Supabase.md#verification) for the scope of authenticated and public service checks.
+
+## Community and wallet
+
+Published films, artworks, follows, blocks and reports use the same account and publication routes for every artist. The [community media register](Documentation/Community/collection.json) credits the original artists and filmmakers, sources, licenses and downloaded file hashes. A publication's account is its publisher. Credits remain in the caption.
+
+The portfolio shows published films and private imports under Works. Saved and Liked display the current artist’s marked artwork and films under the same profile header. Opening an artwork and returning restores the selected collection. Followers and Following open artist lists that respect account visibility. Wallet has seven unconfigured consumable slots. All seven Apple product identifiers, credit quantities and prices are unassigned. Only the StoreKit 1 catalog interface is present. Checkout and credit delivery require a future configured catalog and local transaction handling. The wallet makes no backend payment requests.
+
+Shared films can be refreshed, shared and browsed continuously. Private imports stay local until the owner publishes an MP4 (up to 50 MB). Direct chat tracks per-participant read positions. Sketch circle includes all community accounts visible to the viewer. The Settings gear in Profile opens the list of blocked artists, the Terms of Service and the Privacy Policy. Its Account section includes sign-out and password-confirmed account deletion.
+
+The shared scheme includes iPhone UI tests for agreement reading and consent on both login paths, artist discovery by handle, follower navigation, portfolio film playback, the empty seven-tier wallet, blank and edited draft recovery, and live layer compositing. The login test reads TATA_QA_EMAIL and TATA_QA_PASSWORD from the test runner's environment. Never put account credentials in the scheme.
+
+### Studio and community regression checks
+
+On December 8, 2026, four Release UI tests passed across two runs on Tata QA (iPhone 15, iOS 26.3.1). A newly created blank landscape canvas survived a cold launch. Changing the painted layer to zero opacity restored the original paper pixels on screen. One undo restored the painted pixels. After reordering layers, selecting the eraser, saving and relaunching, the canvas and active tool matched the saved state. Inspection of the new QA draft confirmed two editable layers, a stroke, the selected eraser and a 704 × 528 JPEG preview containing the stroke.
+
+The community tests opened Red Collar through an artist handle search, opened an artist from the Following list, played a published film from the QA account's portfolio, and exercised the existing playback, wallet, Sketch circle member list and consent flows. Two-account message delivery, moderation writes, public posting and Apple transactions were outside these runs.
+
+A separate Release UI test on Tata QA opened Settings and Blocked artists, selected Saved and Liked in place, opened a marked artwork from each collection and returned to the selected chip without an alert. It also switched back to Works. The test passed without changing the account’s marks.

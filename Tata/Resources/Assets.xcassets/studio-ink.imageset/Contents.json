@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "studio-ink.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "studio-ink@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "studio-ink@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

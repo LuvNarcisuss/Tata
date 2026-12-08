@@ -1,0 +1,3 @@
+-- Historical one-time grant for the verified upload. The following migration revokes it.
+create policy tata_stage_qa_documents on storage.objects for insert to authenticated with check (bucket_id='tata-agreements' and auth.uid()='0a5bd210-2794-4bd3-a62e-007f991fb82c'::uuid and name in ('qa/2026-12-08/TermsOfService.pdf','qa/2026-12-08/PrivacyPolicy.pdf'));
+create policy tata_verify_qa_documents on storage.objects for select to authenticated using (bucket_id='tata-agreements' and auth.uid()='0a5bd210-2794-4bd3-a62e-007f991fb82c'::uuid and name in ('qa/2026-12-08/TermsOfService.pdf','qa/2026-12-08/PrivacyPolicy.pdf'));

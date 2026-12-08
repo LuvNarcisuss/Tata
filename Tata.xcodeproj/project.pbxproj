@@ -1,0 +1,503 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+A77A11000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityJourneyTests.swift; sourceTree = "<group>"; };
+A77A11000000000000000002 = { isa = PBXBuildFile; fileRef = A77A11000000000000000001; };
+A77A11000000000000000003 = { isa = PBXGroup; path = TataUITests; children = (A77A11000000000000000001,); sourceTree = "<group>"; };
+A77A11000000000000000004 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TataUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+A77A11000000000000000005 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A77A11000000000000000002,); runOnlyForDeploymentPostprocessing = 0; };
+A77A11000000000000000006 = { isa = PBXContainerItemProxy; containerPortal = 98F54143AB4E86B28C3AFEE0; proxyType = 1; remoteGlobalIDString = 0E8A3AD980EC179856012B7E; remoteInfo = Tata; };
+A77A11000000000000000007 = { isa = PBXTargetDependency; target = 0E8A3AD980EC179856012B7E; targetProxy = A77A11000000000000000006; };
+A77A11000000000000000008 = { isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_TARGET_NAME = Tata; TARGETED_DEVICE_FAMILY = 1; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; name = Debug; };
+A77A11000000000000000009 = { isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_TARGET_NAME = Tata; TARGETED_DEVICE_FAMILY = 1; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; name = Release; };
+A77A1100000000000000000A = { isa = XCConfigurationList; buildConfigurations = (A77A11000000000000000008,A77A11000000000000000009,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77A1100000000000000000A; buildPhases = (A77A11000000000000000005,); dependencies = (A77A11000000000000000007,); buildRules = (); name = TataUITests; productName = TataUITests; productReference = A77A11000000000000000004; productType = "com.apple.product-type.bundle.ui-testing"; };
+
+		AA1234567890ABCD00000002 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityActions.swift; sourceTree = "<group>"; };
+		BB1234567890ABCD00000002 = { isa = PBXBuildFile; fileRef = AA1234567890ABCD00000002; };
+		AA1234567890ABCD00000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wallet.swift; sourceTree = "<group>"; };
+		BB1234567890ABCD00000001 = { isa = PBXBuildFile; fileRef = AA1234567890ABCD00000001; };
+		9A7A00000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Agreements.swift; sourceTree = "<group>"; };
+		9A7A00000000000000000002 = { isa = PBXBuildFile; fileRef = 9A7A00000000000000000001; };
+		9A7A00000000000000000003 = { isa = PBXFileReference; lastKnownFileType = image.pdf; path = TataTermsOfService.pdf; sourceTree = "<group>"; };
+		9A7A00000000000000000004 = { isa = PBXBuildFile; fileRef = 9A7A00000000000000000003; };
+		9A7A00000000000000000005 = { isa = PBXFileReference; lastKnownFileType = image.pdf; path = TataPrivacyPolicy.pdf; sourceTree = "<group>"; };
+		9A7A00000000000000000006 = { isa = PBXBuildFile; fileRef = 9A7A00000000000000000005; };
+		74BA8936601E4C09A8FFB101 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AccountEntry.swift;
+			sourceTree = "<group>";
+		};
+		74BA8936601E4C09A8FFB102 = {
+			isa = PBXBuildFile;
+			fileRef = 74BA8936601E4C09A8FFB101;
+		};
+        A17100000000000000000001 = {
+            isa = XCRemoteSwiftPackageReference;
+            repositoryURL = "https://github.com/supabase/supabase-swift.git";
+            requirement = { kind = exactVersion; version = 2.55.8; };
+        };
+        A17100000000000000000002 = {
+            isa = XCSwiftPackageProductDependency;
+            package = A17100000000000000000001;
+            productName = Supabase;
+        };
+        A17100000000000000000003 = {
+            isa = PBXBuildFile;
+            productRef = A17100000000000000000002;
+        };
+		152A4394F5CB91A8A63D6A65 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PortfolioStore.swift;
+			sourceTree = "<group>";
+		};
+		14FDB48F14D026CCD0EE4490 = {
+			isa = PBXBuildFile;
+			fileRef = 152A4394F5CB91A8A63D6A65;
+		};
+		6EC66677741DB8386BEDBD56 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Style.swift;
+			sourceTree = "<group>";
+		};
+		E4301CF58F81378230788AB7 = {
+			isa = PBXBuildFile;
+			fileRef = 6EC66677741DB8386BEDBD56;
+		};
+		01E8BFBAEB88341EA0050163 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = TataApp.swift;
+			sourceTree = "<group>";
+		};
+		0F368195F90C1580409A1FDD = {
+			isa = PBXBuildFile;
+			fileRef = 01E8BFBAEB88341EA0050163;
+		};
+		D45F72567C128575D32721F6 = {
+			isa = PBXGroup;
+			path = Application;
+			children = (
+				9A7A00000000000000000001,
+				74BA8936601E4C09A8FFB101,
+				152A4394F5CB91A8A63D6A65,
+				6EC66677741DB8386BEDBD56,
+				01E8BFBAEB88341EA0050163,
+			);
+			sourceTree = "<group>";
+		};
+		CD15C5B102ABA7D54F21CF77 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = CommunityService.swift;
+			sourceTree = "<group>";
+		};
+		775500AE16721043087DDB1E = {
+			isa = PBXBuildFile;
+			fileRef = CD15C5B102ABA7D54F21CF77;
+		};
+		D9265F6864794300AF7AE33A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Gallery.swift;
+			sourceTree = "<group>";
+		};
+		9ACFC7A2D5A2F8ED5167FAC9 = {
+			isa = PBXBuildFile;
+			fileRef = D9265F6864794300AF7AE33A;
+		};
+		69FDFC3647C4EDA457D53061 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Library.swift;
+			sourceTree = "<group>";
+		};
+		5DA9B5F5FA6E50F613793D4B = {
+			isa = PBXBuildFile;
+			fileRef = 69FDFC3647C4EDA457D53061;
+		};
+		FBFB809672F129A315ACBB96 = {
+			isa = PBXGroup;
+			path = Community;
+			children = (
+				AA1234567890ABCD00000002,
+				CD15C5B102ABA7D54F21CF77,
+				D9265F6864794300AF7AE33A,
+				69FDFC3647C4EDA457D53061,
+			);
+			sourceTree = "<group>";
+		};
+		4914650F2EDAAD307F91F77A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FilmPlayback.swift;
+			sourceTree = "<group>";
+		};
+		387B48520051C147695BD2DE = {
+			isa = PBXBuildFile;
+			fileRef = 4914650F2EDAAD307F91F77A;
+		};
+		DE7DB015F91D1E093462857A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FilmsView.swift;
+			sourceTree = "<group>";
+		};
+		E59EF1FC5CB508FD9960EDE1 = {
+			isa = PBXBuildFile;
+			fileRef = DE7DB015F91D1E093462857A;
+		};
+		F38F1FF6931DFF462F22F082 = {
+			isa = PBXGroup;
+			path = Films;
+			children = (
+				4914650F2EDAAD307F91F77A,
+				DE7DB015F91D1E093462857A,
+			);
+			sourceTree = "<group>";
+		};
+		F99365E220C7FF651C01A401 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Conversations.swift;
+			sourceTree = "<group>";
+		};
+		25BAD3190946F68A0DDFA006 = {
+			isa = PBXBuildFile;
+			fileRef = F99365E220C7FF651C01A401;
+		};
+		0837248BC1C030C1EDBE37A2 = {
+			isa = PBXGroup;
+			path = Inbox;
+			children = (
+				F99365E220C7FF651C01A401,
+			);
+			sourceTree = "<group>";
+		};
+		C0DBDF2EE6AB7B26545B5DDA = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PortfolioViews.swift;
+			sourceTree = "<group>";
+		};
+		098DF8056A720C79D7AC9A07 = {
+			isa = PBXBuildFile;
+			fileRef = C0DBDF2EE6AB7B26545B5DDA;
+		};
+		064939C61B5A671F7E4B741C = {
+			isa = PBXGroup;
+			path = Profile;
+			children = (
+				AA1234567890ABCD00000001,
+				C0DBDF2EE6AB7B26545B5DDA,
+			);
+			sourceTree = "<group>";
+		};
+		FD6017C26CBAFB163A9A9668 = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		2123312CE1F20D0191D0E257 = {
+			isa = PBXBuildFile;
+			fileRef = FD6017C26CBAFB163A9A9668;
+		};
+		9D954C602E8AD9E6F74CBF14 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		A024F06580C79B7582C3806A = {
+			isa = PBXGroup;
+			path = Resources;
+			children = (
+				9A7A00000000000000000003,
+				9A7A00000000000000000005,
+				FD6017C26CBAFB163A9A9668,
+				9D954C602E8AD9E6F74CBF14,
+			);
+			sourceTree = "<group>";
+		};
+		718B6D952F4DC46B7CC06260 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Drawing.swift;
+			sourceTree = "<group>";
+		};
+		59A13E6EF04B08FD103861AC = {
+			isa = PBXBuildFile;
+			fileRef = 718B6D952F4DC46B7CC06260;
+		};
+		2C19BB3E22707E6BE08BADCE = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = DrawingWorkflow.swift;
+			sourceTree = "<group>";
+		};
+		0CD20E614AF4B79C8B412174 = {
+			isa = PBXBuildFile;
+			fileRef = 2C19BB3E22707E6BE08BADCE;
+		};
+		530821BBB4481211C6CA2D72 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = StudioView.swift;
+			sourceTree = "<group>";
+		};
+		22A71927F0B38413B3EE8173 = {
+			isa = PBXBuildFile;
+			fileRef = 530821BBB4481211C6CA2D72;
+		};
+		66423F1B01CAF17AC8DF9DA8 = {
+			isa = PBXGroup;
+			path = Studio;
+			children = (
+				718B6D952F4DC46B7CC06260,
+				2C19BB3E22707E6BE08BADCE,
+				530821BBB4481211C6CA2D72,
+			);
+			sourceTree = "<group>";
+		};
+		3A2A88DEEFF3D1D23E496597 = {
+			isa = PBXGroup;
+			path = Tata;
+			children = (
+				D45F72567C128575D32721F6,
+				FBFB809672F129A315ACBB96,
+				F38F1FF6931DFF462F22F082,
+				0837248BC1C030C1EDBE37A2,
+				064939C61B5A671F7E4B741C,
+				A024F06580C79B7582C3806A,
+				66423F1B01CAF17AC8DF9DA8,
+			);
+			sourceTree = "<group>";
+		};
+		6D795F13C8C22E022040EE00 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Tata.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		FBDC4F23F93125BBEEAE800C = {
+			isa = PBXGroup;
+			name = Products;
+			children = (
+				6D795F13C8C22E022040EE00,
+                A77A11000000000000000004,
+			);
+			sourceTree = "<group>";
+		};
+		B28B7AF69320201D1CF206EB = {
+			isa = PBXGroup;
+			children = (
+				3A2A88DEEFF3D1D23E496597,
+                A77A11000000000000000003,
+				FBDC4F23F93125BBEEAE800C,
+			);
+			sourceTree = "<group>";
+		};
+		618F1122C97F2A4F1196BFB7 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				74BA8936601E4C09A8FFB102,
+				9A7A00000000000000000002,
+				BB1234567890ABCD00000002,
+				BB1234567890ABCD00000001,
+				14FDB48F14D026CCD0EE4490,
+				E4301CF58F81378230788AB7,
+				0F368195F90C1580409A1FDD,
+				775500AE16721043087DDB1E,
+				9ACFC7A2D5A2F8ED5167FAC9,
+				5DA9B5F5FA6E50F613793D4B,
+				387B48520051C147695BD2DE,
+				E59EF1FC5CB508FD9960EDE1,
+				25BAD3190946F68A0DDFA006,
+				098DF8056A720C79D7AC9A07,
+				59A13E6EF04B08FD103861AC,
+				0CD20E614AF4B79C8B412174,
+				22A71927F0B38413B3EE8173,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6DDAA9C0EA5B0E693F0D1C16 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A17100000000000000000003,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7228B63E0150643C7AB55AED = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2123312CE1F20D0191D0E257,
+				9A7A00000000000000000004,
+				9A7A00000000000000000006,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		89E1FD6268CC0F221A2BE178 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				"ONLY_ACTIVE_ARCH[sdk=iphonesimulator*]" = YES;
+				SWIFT_OPTIMIZATION_LEVEL = -Onone;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			};
+			name = Debug;
+		};
+		E6DE6C99132752C914FEF632 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf-with-dsym;
+				SWIFT_OPTIMIZATION_LEVEL = -O;
+			};
+			name = Release;
+		};
+		862894B703A6DEDF96A9DD6C = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89E1FD6268CC0F221A2BE178,
+				E6DE6C99132752C914FEF632,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7082CC0B6FC1282FCEABD07A = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphoneos*]" = "$(inherited) TataQA*.pdf";
+				PRODUCT_NAME = Tata;
+				PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				INFOPLIST_FILE = Tata/Resources/Info.plist;
+				GENERATE_INFOPLIST_FILE = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				TATA_SUPABASE_URL = "https://yuygizkrzsbuzcctogob.supabase.co";
+				TATA_SUPABASE_KEY = "sb_publishable_JaVH5FFF8DbYJXjkds6WAQ_kq2wYYaP";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+			name = Debug;
+		};
+		639A7CA24D39909E713B47F7 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				EXCLUDED_SOURCE_FILE_NAMES = "$(inherited) TataQA*.pdf";
+				PRODUCT_NAME = Tata;
+				PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				TARGETED_DEVICE_FAMILY = 1;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				INFOPLIST_FILE = Tata/Resources/Info.plist;
+				GENERATE_INFOPLIST_FILE = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				TATA_SUPABASE_URL = "https://yuygizkrzsbuzcctogob.supabase.co";
+				TATA_SUPABASE_KEY = "sb_publishable_JaVH5FFF8DbYJXjkds6WAQ_kq2wYYaP";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+			name = Release;
+		};
+		C57128001CE614BF8549D6BB = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7082CC0B6FC1282FCEABD07A,
+				639A7CA24D39909E713B47F7,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0E8A3AD980EC179856012B7E = {
+			isa = PBXNativeTarget;
+			packageProductDependencies = (A17100000000000000000002,);
+			buildConfigurationList = C57128001CE614BF8549D6BB;
+			buildPhases = (
+				618F1122C97F2A4F1196BFB7,
+				6DDAA9C0EA5B0E693F0D1C16,
+				7228B63E0150643C7AB55AED,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Tata;
+			productName = Tata;
+			productReference = 6D795F13C8C22E022040EE00;
+			productType = com.apple.product-type.application;
+		};
+		98F54143AB4E86B28C3AFEE0 = {
+			isa = PBXProject;
+			packageReferences = (A17100000000000000000001,);
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					0E8A3AD980EC179856012B7E = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 862894B703A6DEDF96A9DD6C;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = B28B7AF69320201D1CF206EB;
+			productRefGroup = FBDC4F23F93125BBEEAE800C;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+                A77A1100000000000000000B,
+				0E8A3AD980EC179856012B7E,
+			);
+		};
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0;
+}

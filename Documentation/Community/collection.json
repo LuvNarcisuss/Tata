@@ -1,0 +1,126 @@
+{
+  "artists": [
+    {
+      "name": "Mira Finch",
+      "handle": "mirafinch",
+      "bio": "Looking at the edges of landscapes in watercolor.",
+      "portrait": "1958.30"
+    },
+    {
+      "name": "Rowan Hart",
+      "handle": "rowanhart",
+      "bio": "A notebook of brush marks, trees and mountain lines.",
+      "portrait": "1963.86"
+    },
+    {
+      "name": "Iris Bell",
+      "handle": "irisbell",
+      "bio": "Field notes on winter light and open ground.",
+      "portrait": "1972.213"
+    },
+    {
+      "name": "Ellis Reed",
+      "handle": "ellisreed",
+      "bio": "Tree studies in charcoal, chalk and ink.",
+      "portrait": "1976.18"
+    },
+    {
+      "name": "Quinn Lane",
+      "handle": "quinnlane",
+      "bio": "Figure and ground in old sketchbooks.",
+      "portrait": "1991.22"
+    },
+    {
+      "name": "Avery Wells",
+      "handle": "averywells",
+      "bio": "Pigments, pans and the first wash on paper.",
+      "portrait": "wash"
+    }
+  ],
+  "works": [
+    {
+      "accession": "1958.30",
+      "publisher": "mirafinch",
+      "medium": "Watercolor",
+      "title": "Landscape with Wheelbarrow",
+      "credit": "Vincent van Gogh",
+      "source": "https://clevelandart.org/art/1958.30",
+      "file": "https://openaccess-cdn.clevelandart.org/1958.30/1958.30_web.jpg",
+      "license": "CC0",
+      "sha256": "0d047ea1bdcb3301167a4336b6238fc1192dac27ca50b166eddaf570d9ecc059",
+      "publicationID": "c6a36dd0-5440-457c-bf67-0e59c015a0a0"
+    },
+    {
+      "accession": "1963.86",
+      "publisher": "rowanhart",
+      "medium": "Ink",
+      "title": "Mountain Landscape with Fir Trees",
+      "credit": "Ernst Ludwig Kirchner",
+      "source": "https://clevelandart.org/art/1963.86",
+      "file": "https://openaccess-cdn.clevelandart.org/1963.86/1963.86_web.jpg",
+      "license": "CC0",
+      "sha256": "fed06a511441a92528bb1bb8ccddf23a0a94845d78fc0bdd1e330692cbbb1d0b",
+      "publicationID": "de9a4178-143f-4f16-b040-f3103b89c8d4"
+    },
+    {
+      "accession": "1972.213",
+      "publisher": "irisbell",
+      "medium": "Drawing",
+      "title": "Landscape at Loosduinen",
+      "credit": "Piet Mondrian",
+      "source": "https://clevelandart.org/art/1972.213",
+      "file": "https://openaccess-cdn.clevelandart.org/1972.213/1972.213_web.jpg",
+      "license": "CC0",
+      "sha256": "c860c78595379207e6afb3bba720219a32cd2ded794c668e944ac308bb8563fd",
+      "publicationID": "5a1db322-982e-47fc-b8e1-573c4a3697e7"
+    },
+    {
+      "accession": "1976.18",
+      "publisher": "ellisreed",
+      "medium": "Drawing",
+      "title": "Landscape with Large Trees",
+      "credit": "Gustave Courbet",
+      "source": "https://clevelandart.org/art/1976.18",
+      "file": "https://openaccess-cdn.clevelandart.org/1976.18/1976.18_web.jpg",
+      "license": "CC0",
+      "sha256": "3858e0ed64a0ac78f6727f5747e80d5c683fa3ac72e4231d2010ad2b8f98cb92",
+      "publicationID": "0924c427-8067-4080-837c-98f0499fb0d3"
+    },
+    {
+      "accession": "1991.22",
+      "publisher": "quinnlane",
+      "medium": "Watercolor",
+      "title": "Traveler in a Woodland Landscape",
+      "credit": "John Sell Cotman",
+      "source": "https://clevelandart.org/art/1991.22",
+      "file": "https://openaccess-cdn.clevelandart.org/1991.22/1991.22_web.jpg",
+      "license": "CC0",
+      "sha256": "b61ad720783ae7ea9e4922ecc01528522f51b8ab598355461a57718f85c10a1f",
+      "publicationID": "aef33104-5924-4a0f-b7bd-b19082f53df6"
+    }
+  ],
+  "films": [
+    {
+      "name": "palette",
+      "title": "Waking the colors",
+      "publisher": "mirafinch",
+      "creator": "Zura Narimanishvili",
+      "source": "https://www.pexels.com/video/person-using-a-watercolor-palette-9912328/",
+      "file": "https://videos.pexels.com/video-files/9912328/9912328-hd_1280_720_25fps.mp4",
+      "license": "https://www.pexels.com/license/",
+      "sha256": "4130c8225b8c33d0b112932ffcf8b8484e0c33244658b3f580b77f43a2db0a74",
+      "publicationID": "5872b855-6e7d-57bc-8701-8ba1d3f8e00c"
+    },
+    {
+      "name": "wash",
+      "title": "Loading the brush",
+      "publisher": "averywells",
+      "creator": "Cathy Sik",
+      "source": "https://www.pexels.com/video/close-up-of-a-watercolor-and-a-paintbrush-8806266/",
+      "file": "https://videos.pexels.com/video-files/8806266/8806266-hd_1280_720_30fps.mp4",
+      "license": "https://www.pexels.com/license/",
+      "sha256": "a75ef91314ba9699c0b2cadca0ce26c38d6b195b7220cf95a428ae56fa0f68f3",
+      "publicationID": "77cafa38-c517-5cf3-b2c9-b61e4366b53a"
+    }
+  ]
+}
