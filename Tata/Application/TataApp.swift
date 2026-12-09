@@ -16,11 +16,11 @@ enum Page: Hashable {
     case discover(String)
     case newCanvas, publish
     case chat(String)
-    case compose, drafts, editProfile, wallet
+    case compose, editProfile, wallet
 
     var showsTabs: Bool {
         switch self {
-        case .discover, .drafts: return true
+        case .discover: return true
         default: return false
         }
     }
@@ -46,6 +46,7 @@ struct TataApp: App {
     private enum Entry: Equatable { case welcome, signIn, workspace(UUID) }
 
     @State private var entry = Entry.welcome
+    @StateObject private var wallet = DiamondWallet()
     @State private var savedUser: User?
     @State private var registeredAccount: UUID?
     var body: some Scene {
@@ -76,6 +77,8 @@ struct TataApp: App {
                         }
                 }
             }
+            .environmentObject(wallet)
+            .onAppear { wallet.observe() }
             .tint(Paint.blue)
             .task {
                 for await _ in CommunityService.client.auth.authStateChanges {
@@ -103,11 +106,18 @@ struct TataApp: App {
 }
 
 private struct AccountWorkspace: View {
+    @EnvironmentObject private var wallet: DiamondWallet
     @StateObject private var store: PortfolioStore
     @StateObject private var route = Navigation()
-    init(account: UUID) { _store = StateObject(wrappedValue: PortfolioStore(account: account)) }
+    let account: UUID
+    init(account: UUID) {
+        self.account = account
+        _store = StateObject(wrappedValue: PortfolioStore(account: account))
+    }
     var body: some View {
         RootView().environmentObject(store).environmentObject(route).environmentObject(store.easel)
+            .onAppear { wallet.open(account: account, folder: store.folder) }
+            .onDisappear { wallet.close(account: account) }
     }
 }
 
@@ -117,7 +127,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var phase
     @State private var reportedLoad = false
 
-    var body: some View {
+    private var pages: some View {
         NavigationStack(path: $route.path) {
             Group {
                 switch route.tab {
@@ -139,14 +149,20 @@ struct RootView: View {
                     case .chat(let thread): ConversationView(thread: thread)
                     case .compose: ContactsView()
                     case .wallet: WalletView()
-                    case .drafts: DraftsView()
                     case .editProfile: EditProfileView()
                     }
                 }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if route.path.last?.showsTabs ?? true { tabBar }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            pages
+            if route.path.last?.showsTabs ?? true {
+                tabBar.fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .ignoresSafeArea(.keyboard, edges: route.tab == .films && route.path.isEmpty ? .bottom : [])
         .preferredColorScheme(route.tab == .films && route.path.isEmpty ? .dark : .light)
         .font(.label()).buttonStyle(.plain).tint(Paint.blue)
         .onChange(of: store.blocks.union(store.hiddenItems)) { _, _ in
@@ -214,6 +230,7 @@ private struct SettingsPanel: View {
     @State private var deleting = false
     @State private var deletionPassword = ""
     @State private var blockedArtists = false
+    @State private var reportedContent = false
     @State private var reading: Agreement?
 
     var body: some View {
@@ -223,12 +240,12 @@ private struct SettingsPanel: View {
                 VStack(alignment: .leading, spacing: 12) {
                     settingsSection("Privacy")
                     settingsLink("Blocked artists") { blockedArtists = true }
+                    settingsLink("Reported content") { reportedContent = true }
                     settingsSection("Agreements")
                     ForEach(Agreement.allCases) { agreement in
                         settingsLink(agreement.title) { reading = agreement }
                     }
                     settingsSection("Account")
-                    Text(store.library.profile.name).font(.label(16)).foregroundStyle(Paint.ink)
                     Pill(title: "Sign out", primary: false, enabled: !signingOut) {
                         guard !signingOut else { return }
                         signingOut = true
@@ -243,11 +260,13 @@ private struct SettingsPanel: View {
                     Button(role: .destructive) { deleting = true } label: {
                         Text("Delete account").frame(minHeight: 44)
                     }.foregroundStyle(Paint.red)
+                        .frame(maxWidth: .infinity, alignment: .center)
                 }.frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(Paint.blue)
             }
         }.padding(20).padding(.top, 12).background(Paint.paper).foregroundStyle(Paint.ink)
             .disabled(signingOut)
             .interactiveDismissDisabled(signingOut)
+            .sheet(isPresented: $reportedContent) { ReportedContentView() }
             .sheet(isPresented: $blockedArtists) {
                 VStack(alignment: .leading, spacing: 14) {
                     SheetTitle(title: "Blocked artists")

@@ -135,7 +135,7 @@ struct PublishView: View {
             Pill(
                 title: store.publishing ? "Publishing…" : "Publish artwork",
                 icon: "up-right",
-                enabled: !store.publishing && !doc.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                enabled: !store.publishing && easel.hasVisibleArtwork && !doc.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ) {
                 Task {
                     do {

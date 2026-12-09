@@ -114,7 +114,7 @@ struct CommunityService {
         var created_at: Date
         func artwork() -> Artwork {
             Artwork(id: "published-" + id, title: title, medium: medium, category: category ?? "Painting", artist: author,
-                    image: "", caption: caption, preview: preview, receipt: id, remoteImage: image_path)
+                    image: "", caption: caption, preview: preview, receipt: id, remoteImage: image_path, publishedAt: created_at)
         }
     }
     struct MarkRow: Codable { var item: String; var kind: String }
@@ -248,19 +248,15 @@ struct CommunityService {
         return latest
     }
 
-    struct FilmLikes: Decodable {
+    struct Reactions: Decodable {
         let liked: Bool
-        let total: Int
+        let saved: Bool
+        let likes: Int
+        let saves: Int
     }
 
-    func filmLikes(_ film: String, setting liked: Bool? = nil) async throws -> FilmLikes {
-        struct Parameters: Encodable {
-            let p_film: String
-            let p_liked: Bool?
-        }
-        let payload = try JSONEncoder().encode(Parameters(p_film: film, p_liked: liked))
-        let data = try await request("rest/v1/rpc/tata_film_likes", method: "POST", body: payload)
-        return try JSONDecoder().decode(FilmLikes.self, from: data)
+    func reactions(for item: String) async throws -> Reactions {
+        try await read("rpc/tata_item_reactions", [.init(name: "p_item", value: item)])
     }
 
     func marks(kind: String) async throws -> Set<String> {
@@ -289,17 +285,26 @@ struct CommunityService {
     struct CommentRow: Decodable {
         var id: String; var author: String; var film: String; var text: String; var created_at: Date; var parent_id: UUID?
     }
-    func comments() async throws -> [FilmComment] {
-        let rows: [CommentRow] = try await pages("tata_comments", id: \.id)
+    func comments(for item: String? = nil) async throws -> [CommunityComment] {
+        let query = item.map { [URLQueryItem(name: "film", value: "eq." + $0)] } ?? []
+        let rows: [CommentRow] = try await pages("tata_comments", query: query, id: \.id)
         return rows.sorted { $0.created_at < $1.created_at }.compactMap { row in
-            UUID(uuidString: row.id).map { FilmComment(id: $0, film: row.film, author: row.author, text: row.text, createdAt: row.created_at, parentID: row.parent_id) }
+            UUID(uuidString: row.id).map { CommunityComment(id: $0, itemID: row.film, author: row.author, text: row.text, createdAt: row.created_at, parentID: row.parent_id) }
         }
     }
-    func addComment(_ comment: FilmComment) async throws {
-        var value = ["id": comment.id.uuidString, "author": comment.author, "film": comment.film, "text": comment.text]
+    func addComment(_ comment: CommunityComment) async throws -> CommunityComment {
+        var value = ["id": comment.id.uuidString, "author": comment.author, "film": comment.itemID, "text": comment.text]
         value["parent_id"] = comment.parentID?.uuidString
         _ = try await request("rest/v1/tata_comments", method: "POST", body: JSONEncoder().encode(value),
                               prefer: "resolution=ignore-duplicates")
+        let rows: [CommentRow] = try await read("tata_comments", [.init(name: "id", value: "eq." + comment.id.uuidString)])
+        guard let row = rows.first, row.author == comment.author, row.film == comment.itemID,
+              row.text == comment.text, row.parent_id == comment.parentID else {
+            throw Notice("Your comment could not be confirmed. Try again.")
+        }
+        var confirmed = comment
+        confirmed.createdAt = row.created_at
+        return confirmed
     }
     func fullImage(_ path: String) async throws -> Data {
         try await request("storage/v1/object/authenticated/tata-artwork/" + path)

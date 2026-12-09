@@ -24,9 +24,42 @@ extension Font {
 struct Glyph: View {
     let name: String
     var size: CGFloat = 20
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
-        Image("action-" + name).renderingMode(.template).resizable().scaledToFit().frame(width: size, height: size)
+        let image = Image("action-" + name).renderingMode(.template).resizable().scaledToFit().frame(width: size, height: size)
             .accessibilityHidden(true)
+        switch name {
+        case "heart-filled":
+            image.foregroundStyle(colorScheme == .dark ? Color(rgb: 0xFF5360) : Paint.red)
+        case "saved":
+            image.foregroundStyle(colorScheme == .dark ? Color(rgb: 0xFFD340) : Color(rgb: 0xAD8000))
+        default:
+            image
+        }
+    }
+}
+
+struct ReactionButton: View {
+    let icon: String
+    let count: Int?
+    let label: String
+    var onFilm = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 3) {
+                Glyph(name: icon)
+                    .frame(width: onFilm ? 36 : 24, height: onFilm ? 36 : 24)
+                    .background(onFilm ? Paint.film.opacity(0.9) : .clear, in: Circle())
+                Text(count.map(String.init) ?? "").font(.label(12)).monospacedDigit()
+            }
+            .frame(minWidth: 44, minHeight: onFilm ? 50 : 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(label)
+        .accessibilityValue(count.map(String.init) ?? "")
     }
 }
 
@@ -66,7 +99,7 @@ struct ArtImage: View {
                 Image(uiImage: image).resizable().frame(width: width, height: height)
                     .offset(x: (frame.width - width) * anchor.x, y: (frame.height - height) * anchor.y)
             }
-        }.background(Paint.stage).clipped()
+        }.background(Paint.stage).clipped().contentShape(Rectangle())
     }
 }
 

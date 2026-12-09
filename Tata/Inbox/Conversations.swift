@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 struct InboxView: View {
     @EnvironmentObject private var store: PortfolioStore
@@ -19,47 +20,17 @@ struct InboxView: View {
                 && (matches(artist.name) || matches("@" + artist.handle) || matches(recent?.text ?? "")
                     || matchingThreads.contains(artist.id))
         }.sorted { (latest[$0.id]?.date ?? .distantPast) > (latest[$1.id]?.date ?? .distantPast) }
-        let groupPreview = latest["circle"]?.text ?? "Community group"
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(spacing: 2) {
                     HStack {
                         Text("Inbox").font(.editorial(53))
                         Spacer()
-                        IconButton(icon: "new-message", label: "New message") { route.open(.compose) }
+                        IconButton(icon: "plus", label: "New message") { route.open(.compose) }
                     }
                     Rule(dark: true)
                 }
                 SearchBox(hint: "Search conversations", text: $search)
-                if matches("Sketch circle")
-                    || matches(groupPreview)
-                    || matchingThreads.contains("circle")
-                {
-                    Text("PINNED").font(.meta()).foregroundStyle(Paint.secondary)
-                    Button {
-                        route.open(.chat("circle"))
-                    } label: {
-                        GeometryReader { area in
-                            HStack(spacing: 0) {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    HStack {
-                                        Glyph(name: "pin", size: 15)
-                                        Text("Group chat").font(.label(12))
-                                    }.foregroundStyle(Paint.blue)
-                                    Text("Sketch circle").font(.editorial(31))
-                                    Text(groupPreview + ((store.unread["circle"] ?? 0) > 0 ? " · \(store.unread["circle"] ?? 0) unread" : "")).font(.label(13)).lineLimit(2)
-                                    HStack(spacing: -4) {
-                                        ForEach(Array(store.directory.filter { store.visible($0.id, $0.id) }.prefix(4))) { artist in
-                                            Portrait(artist: artist, size: 24).overlay { Circle().stroke(Paint.paper) }
-                                        }
-                                    }
-                                }.padding(13).frame(maxWidth: .infinity, alignment: .leading)
-                                ArtImage(asset: "studio-light", anchor: UnitPoint(x: 0.65, y: 0.5)).frame(
-                                    width: area.size.width * 0.35)
-                            }
-                        }.frame(height: 150).background(Paint.wash).clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
-                }
                 Text("Conversations").font(.editorial(27)).padding(.top, 5)
                 if contacts.isEmpty { EmptyNote(title: "No matching conversations.") }
                 ForEach(contacts) { artist in
@@ -145,7 +116,12 @@ struct ContactsView: View {
             PageHeader(title: "New message")
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    SearchBox(hint: "Find an artist", text: $search)
+                    SearchBox(hint: "Find an artist or group", text: $search)
+                    if search.isEmpty || "Sketch circle".localizedCaseInsensitiveContains(search) {
+                        Button("Sketch circle") { route.open(.chat("circle")) }
+                            .font(.label(16)).foregroundStyle(Paint.blue)
+                            .frame(minHeight: 44)
+                    }
                     Text("Mutual follows").font(.editorial(27)).padding(.top, 12)
                     ForEach(matches) { artist in
                         ContactRow(artist: artist, subtitle: "@" + artist.handle) { route.open(.chat(artist.id)) }
@@ -171,13 +147,32 @@ private struct MessageFrames: PreferenceKey {
     }
 }
 
+private struct ConversationPosition: Equatable {
+    let lastID: UUID?
+    let nearEnd: Bool
+    let viewportHeight: CGFloat
+}
+
+private struct ConversationPositionKey: PreferenceKey {
+    static var defaultValue: ConversationPosition? { nil }
+    static func reduce(value: inout ConversationPosition?, nextValue: () -> ConversationPosition?) {
+        value = nextValue() ?? value
+    }
+}
+
 struct ConversationView: View {
     let thread: String
     @EnvironmentObject private var store: PortfolioStore
     @EnvironmentObject private var route: Navigation
-    @State private var text = ""
-    @State private var attachment: Artwork?
+    @State private var previousPosition: ConversationPosition?
     @State private var choosing = false
+    @State private var pickingPhoto = false
+    @State private var selectedPhoto: PhotosPickerItem?
+    @State private var displayedPhoto: Artwork?
+    @State private var call: ChatCallMode?
+    private var coversMessages: Bool {
+        members || choosing || pickingPhoto || call != nil || displayedPhoto != nil
+    }
     @FocusState private var typing: Bool
     @State private var members = false
     @State private var peerReadAt: Date?
@@ -192,10 +187,17 @@ struct ConversationView: View {
     private var entries: [ChatEntry] {
         store.library.messages.filter { $0.thread == thread && store.visible($0.author, $0.receipt ?? $0.id.uuidString) }.sorted { $0.time < $1.time }
     }
-    private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var draft: MessageDraft? { store.messageDrafts[thread] }
+    private var draftText: Binding<String> {
+        Binding(get: { draft?.text ?? "" }, set: { text in
+            store.perform { try store.editMessageDraft(thread) { $0.text = text } }
+        })
+    }
+    private var trimmed: String { (draft?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        VStack(spacing: 8) {
+        let messages = entries
+        return VStack(spacing: 8) {
             HStack {
                 IconButton(icon: "back", label: "Back") { route.back() }
                 if group {
@@ -219,8 +221,8 @@ struct ConversationView: View {
             ScrollViewReader { reader in
                 ScrollView {
                     LazyVStack(spacing: 18) {
-                        ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                            if index == 0 || (entries[index - 1].status == .archive) != (entry.status == .archive) {
+                        ForEach(Array(messages.enumerated()), id: \.element.id) { index, entry in
+                            if index == 0 || (messages[index - 1].status == .archive) != (entry.status == .archive) {
                                 Text(entry.status == .archive ? "STUDIO ARCHIVE" : "MESSAGES").font(.meta())
                                     .foregroundStyle(Paint.secondary)
                             }
@@ -234,26 +236,42 @@ struct ConversationView: View {
                         }
                         Color.clear.frame(height: 1).id("end")
                     }.padding(.horizontal, 20).padding(.vertical, 8)
+                    .background {
+                        GeometryReader { bounds in
+                            Color.clear.preference(key: ConversationPositionKey.self, value: ConversationPosition(
+                                lastID: messages.last?.id,
+                                nearEnd: bounds.frame(in: .named("messages")).maxY <= viewport.size.height + 44,
+                                viewportHeight: viewport.size.height))
+                        }
+                    }
                 }
                 .coordinateSpace(name: "messages")
                 .onPreferenceChange(MessageFrames.self) { frames in
                     let screen = CGRect(origin: .zero, size: viewport.size)
-                    visibleReceipt = entries.last(where: { entry in
+                    visibleReceipt = messages.last(where: { entry in
                         guard let receipt = entry.receipt, let frame = frames[receipt] else { return false }
                         return screen.intersection(frame).height >= min(30, frame.height)
                     })?.receipt
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .onChange(of: entries.count) { _, _ in reader.scrollTo("end", anchor: .bottom) }
-                .onChange(of: typing) { _, active in
-                    if active { withAnimation { reader.scrollTo("end", anchor: .bottom) } }
+                .onPreferenceChange(ConversationPositionKey.self) { position in
+                    guard let position else { return }
+                    let old = previousPosition
+                    previousPosition = position
+                    guard let last = messages.last else { return }
+                    if let old {
+                        if old.nearEnd && (old.lastID != position.lastID || old.viewportHeight > position.viewportHeight) {
+                            reader.scrollTo("end", anchor: .bottom)
+                        }
+                    } else if last.status != .archive {
+                        reader.scrollTo("end", anchor: .bottom)
+                    }
                 }
-                .onAppear { if entries.last?.status != .archive { reader.scrollTo("end", anchor: .bottom) } }
                 .refreshable { await refresh() }
             }
             }
-            .task(id: phase == .active && !members && !choosing ? visibleReceipt : nil) {
-                guard phase == .active, !members, !choosing, let receipt = visibleReceipt,
+            .task(id: phase == .active && !coversMessages ? visibleReceipt : nil) {
+                guard phase == .active, !coversMessages, let receipt = visibleReceipt,
                       let entry = entries.first(where: { $0.receipt == receipt }), entry.time > (acknowledgedDate ?? .distantPast) else { return }
                 do {
                     try await Task.sleep(for: .milliseconds(350))
@@ -273,7 +291,13 @@ struct ConversationView: View {
             }.padding(.horizontal, 16).padding(.bottom, 6)
         }.paperPage()
             .onChange(of: canSend) { _, allowed in
-                if !allowed { typing = false; choosing = false }
+                if !allowed {
+                    typing = false
+                    choosing = false
+                    pickingPhoto = false
+                    selectedPhoto = nil
+                    call = nil
+                }
             }
             .task(id: phase == .active ? thread : nil) {
                 if phase == .active { await store.service.observeMessages { await refresh() } }
@@ -295,24 +319,45 @@ struct ConversationView: View {
                     }.listStyle(.plain)
                 }.padding()
             }
-            .sheet(isPresented: $choosing) {
-                AttachmentPicker { work in
-                    attachment = work
-                    choosing = false
+            .photosPicker(isPresented: $pickingPhoto, selection: $selectedPhoto, matching: .images)
+            .task(id: selectedPhoto) {
+                guard let item = selectedPhoto else { return }
+                let owner = store.library.profile.id
+                do {
+                    guard let photo = try await item.loadTransferable(type: ChatPhoto.self) else {
+                        throw ChatPhoto.importError
+                    }
+                    try Task.checkCancellation()
+                    guard selectedPhoto == item, canSend, owner == store.library.profile.id else { return }
+                    try store.editMessageDraft(thread) { $0.attachment = photo.attachment(owner: owner) }
+                } catch {
+                    if !Task.isCancelled { Alerts.show(error.localizedDescription) }
                 }
-                .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+                if selectedPhoto == item { selectedPhoto = nil }
+            }
+            .fullScreenCover(item: $call) { mode in
+                ChatCallScreen(mode: mode)
+            }
+            .fullScreenCover(item: $displayedPhoto) { photo in
+                if store.visible(photo.artist, photo.id), let bytes = photo.preview {
+                    ChatPhotoView(data: bytes)
+                } else {
+                    Button("Close") { displayedPhoto = nil }
+                }
             }
     }
 
     @ViewBuilder
     private var composer: some View {
-        if let attachment {
+        if let attachment = draft?.attachment {
             HStack {
                 ArtImage(asset: attachment.image, data: attachment.preview).frame(width: 44, height: 44)
                     .clipShape(RoundedRectangle(cornerRadius: 4))
                 Text(attachment.title)
                 Spacer()
-                IconButton(icon: "close", label: "Remove attachment", circle: false) { self.attachment = nil }
+                IconButton(icon: "close", label: "Remove attachment", circle: false) {
+                    store.perform { try store.editMessageDraft(thread) { $0.attachment = nil } }
+                }
             }
         }
         if !store.service.available {
@@ -321,24 +366,53 @@ struct ConversationView: View {
                 Paint.secondary)
         }
         HStack(spacing: 5) {
-            IconButton(icon: "plus", label: "Attach artwork") {
+            IconButton(icon: choosing ? "close" : "plus", label: "Chat actions") {
                 typing = false
-                choosing = true
+                choosing.toggle()
             }
             TextField(
                 group
                     ? "Message Sketch circle…" : "Message \(name.components(separatedBy: " ").first ?? name)…",
-                text: $text, axis: .vertical
+                text: draftText, axis: .vertical
             )
             .lineLimit(1...4).focused($typing).padding(.horizontal, 14).padding(.vertical, 12)
+            .accessibilityIdentifier("chat.composer")
             .background(Paint.white, in: RoundedRectangle(cornerRadius: 21))
             .overlay { RoundedRectangle(cornerRadius: 21).strokeBorder(Paint.rule) }
             IconButton(
                 icon: "send", label: store.service.available ? "Send message" : "Keep unsent message",
                 circle: false, color: .white, fill: Paint.blue
             ) { submit() }
-            .disabled(trimmed.isEmpty && attachment == nil)
+            .disabled((trimmed.isEmpty && draft?.attachment == nil) || selectedPhoto != nil)
         }
+        if selectedPhoto != nil {
+            ProgressView().accessibilityLabel("Loading photo")
+        }
+        if choosing {
+            HStack(alignment: .top, spacing: 8) {
+                chatAction("Photo", icon: "photo") { pickingPhoto = true }
+                chatAction(ChatCallMode.voice.rawValue, icon: "mic.fill") { call = .voice }
+                chatAction(ChatCallMode.video.rawValue, icon: "video.fill") { call = .video }
+            }
+            .padding(.vertical, 8)
+        }
+    }
+
+    private func chatAction(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button {
+            guard canSend else { return }
+            choosing = false
+            action()
+        } label: {
+            VStack(spacing: 7) {
+                Image(systemName: icon).font(.title3)
+                    .frame(width: 48, height: 44)
+                    .background(Paint.wash, in: RoundedRectangle(cornerRadius: 13))
+                Text(title).font(.label(13))
+            }
+            .frame(maxWidth: .infinity).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).foregroundStyle(Paint.blue)
     }
 
     private func bubble(_ entry: ChatEntry) -> some View {
@@ -354,18 +428,26 @@ struct ConversationView: View {
                 if group && !mine { Text(store.artist(entry.author).name).font(.label(13)).bold() }
                 VStack(alignment: .leading, spacing: 7) {
                     if let work = entry.attachment, store.visible(work.artist, work.id) {
-                        Button {
-                            route.open(.art(work))
-                        } label: {
-                            VStack(alignment: .leading, spacing: 5) {
-                                ArtImage(
-                                    asset: work.image, data: work.preview,
-                                    anchor: UnitPoint(x: 0.5, y: work.image == "poppy-underdrawing" ? 0.38 : 0.5)
-                                ).aspectRatio(work.image == "poppy-underdrawing" ? 229 / 183 : 1.32, contentMode: .fit)
-                                    .clipShape(RoundedRectangle(cornerRadius: 6))
-                                Text(work.title).font(.label(15)).bold()
-                            }
-                        }.accessibilityLabel("View " + work.title)
+                        if work.isChatPhoto, let bytes = work.preview, let image = UIImage(data: bytes) {
+                            Button { displayedPhoto = work } label: {
+                                Image(uiImage: image).resizable().scaledToFit()
+                                    .frame(maxHeight: 300)
+                                    .clipShape(RoundedRectangle(cornerRadius: 7))
+                            }.accessibilityLabel("Open photo")
+                        } else {
+                            Button {
+                                route.open(.art(work))
+                            } label: {
+                                VStack(alignment: .leading, spacing: 5) {
+                                    ArtImage(
+                                        asset: work.image, data: work.preview,
+                                        anchor: UnitPoint(x: 0.5, y: work.image == "poppy-underdrawing" ? 0.38 : 0.5)
+                                    ).aspectRatio(work.image == "poppy-underdrawing" ? 229 / 183 : 1.32, contentMode: .fit)
+                                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                                    Text(work.title).font(.label(15)).bold()
+                                }
+                            }.accessibilityLabel("View " + work.title)
+                        }
                     }
                     if !entry.body.isEmpty { Text(entry.body).textSelection(.enabled) }
                     HStack(spacing: 6) {
@@ -391,11 +473,9 @@ struct ConversationView: View {
     }
 
     private func submit() {
-        guard !trimmed.isEmpty || attachment != nil else { return }
+        guard !trimmed.isEmpty || draft?.attachment != nil else { return }
         do {
-            let id = try store.holdMessage(thread: thread, body: trimmed, attachment: attachment)
-            text = ""
-            attachment = nil
+            let id = try store.enqueueMessageDraft(thread)
             if store.service.available { Task { await send(id) } }
         } catch { Alerts.show(error.localizedDescription) }
     }
@@ -421,43 +501,6 @@ struct ConversationView: View {
             }
         } catch {
             if !Task.isCancelled { Alerts.show(error.localizedDescription) }
-        }
-    }
-}
-
-struct AttachmentPicker: View {
-    let choose: (Artwork) -> Void
-    @EnvironmentObject private var store: PortfolioStore
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SheetTitle(title: "Attach artwork")
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
-                    Text("Drawings").font(.editorial(24))
-                    ForEach(store.drawings) { drawing in
-                        row(drawing.attachment(owner: store.library.profile.id))
-                    }
-                    Text("Works").font(.editorial(24))
-                    ForEach(store.works) { work in row(work) }
-                }
-            }
-        }.padding(20).padding(.top, 4).background(Paint.paper)
-    }
-
-    private func row(_ work: Artwork) -> some View {
-        Button {
-            choose(work)
-        } label: {
-            HStack {
-                ArtImage(asset: work.image, data: work.preview).frame(width: 54, height: 60).clipShape(
-                    RoundedRectangle(cornerRadius: 4))
-                VStack(alignment: .leading) {
-                    Text(work.title)
-                    Text(work.medium).font(.label(12)).foregroundStyle(Paint.secondary)
-                }
-                Spacer()
-                Glyph(name: "plus", size: 16)
-            }.contentShape(Rectangle())
         }
     }
 }

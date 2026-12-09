@@ -49,13 +49,31 @@ The Xcode build log from the Intel Mac showed the Debug app compiling both simul
 
 A two-account readback verified published artwork, both movie files, private bookmark isolation and bookmark persistence across sessions. Cross-device UI, direct chat retry and destructive deletion remain separate acceptance runs. The design package supplies a cover for Cobalt coast. Playback of that title requires a matching playable video.
 
+## Artwork and film interactions
+
+Migration `20261208094920_shared_item_interactions.sql` adds aggregate like and save counts for visible artworks and films. Each account can read its own selections. Individual bookmark records remain private. The comment target uses the existing content ID, including the `published-` prefix for published drawings. The existing same-item reply constraint also applies to artworks. The app reloads the discussion when an item or its comment sheet opens and confirms each shared comment against the stored row before displaying it as posted.
+
+A rolled-back transaction verified both directions between two QA accounts on each artist's published artwork and film. It covered duplicate likes and saves, totals, bookmark isolation, comments, replies, undo and invalid targets. A subsequent read found zero test comments. The iPhone 15 Tata QA UI test opened a published artwork and a shared film, read numeric reaction totals and entered an unsent comment in each sheet.
+
+On December 8, 2026, the six project-operated collection accounts added 26 signed editorial comments, 18 likes and nine bookmarks to other publishers' works and films. Their comments begin with “Collection note ·”. A catalog readback found a peer like, save and comment on each of the 20 published artworks and 12 films. Each recipient account could read its new notes and public reaction totals. The app shows the latest visible top-level comment under the artwork or film, with its author's name. Tapping the excerpt opens the full discussion.
+
+On Tata QA, the signed-in UI test opened *At the flower stall* and *Kitchen dance break*. Both showed positive like, save and comment counts, and Iris Bell's excerpt on each item matched the author and text in its discussion.
+
+Artwork and film reaction buttons show the count beneath each icon. A filled red heart indicates the viewer's like, and a filled yellow bookmark indicates a saved item. Both icons use outlines when unselected. VoiceOver identifies each action and reads its count.
+
 ## Community deployment
 
 The community, read receipt, visibility and live message migrations are deployed. The public visibility function binds its private helper at definition time. Version 3 of the community Edge Function supports category-aware artwork publication, movie publication, attachment attribution and account deletion. All write routes authenticate the user. The private movie bucket requires a visible publication for signed downloads. The iPhone caches verified MP4 files per account, up to 150 MB, and plays them with AVPlayer. Message inserts are included in the Supabase Realtime publication and subscribers are subject to message RLS. Direct read receipts use the visible message position in an active conversation. Public account profiles, artist follows, marks, publications and film comments use the same schemas for the six initial community accounts and subsequent accounts.
 
 The initial collection contains five Cleveland Museum of Art CC0 drawings and two Pexels films. Six password accounts published them. A database readback returned 19 follows among these accounts, 17 likes and 18 saves. Operator credentials are stored only in the owner's local, ignored directory. The media register records the originals; do not attribute museum works to the publishing account.
 
+On December 8, 2026, the same six accounts published ten more drawings and six process films. The current distribution for these sixteen posts is one drawing each for Avery Wells and Quinn Lane, two drawings for Mira Finch, two drawings and one film for Ellis Reed, two drawings and two films for Rowan Hart, and two drawings and three films for Iris Bell. Three films moved to their current publishers with their original publication IDs, captions, timestamps and comment threads. Another account retrieved every published JPEG and MP4. All six movies decoded in full before upload, and the retrieved movie bytes matched their recorded SHA-256 hashes. A database readback scoped to these sixteen publications confirmed 39 likes, 25 saves and 14 film comments from the six participating accounts. The [media register](Community/collection.json) lists the credits, source links, licenses and publication IDs.
+
+The public portfolio includes earlier publications as well as the December 8 batch. Rowan Hart followed Mira Finch and Ellis Reed, and Ellis Reed followed Quinn Lane. A Release UI test on Tata QA (iPhone 15, iOS 26.3.1) opened all three reviewed profiles and checked the displayed counts and the identity of every card against the authenticated catalog. Rowan showed five works, three followers and five following. Iris showed six, five and three. Ellis showed four, four and four.
+
 ### Moderation and account support
+
+Settings → Reported content reads the signed-in artist’s reports. Tata deployed `20261209030738_withdraw_open_reports.sql` on December 9, 2026. The authenticated role can withdraw a report only when the current user owns it and its status is `open`. A read-only check confirmed row-level security is enabled, the anonymous role lacks delete permission, and all 15 migration versions and names match the repository.
 
 Operators review open records in public.tata_reports in chronological order using the project dashboard. Inspect the kind and subject, evaluate the content, then set status to removed or dismissed. Removed subjects are excluded by the read policies and the app visibility list. Pending reports hide content for the reporter. Blocks apply in both directions to visibility and direct sends. The private content filter checks submitted text and profile fields against operator-managed phrases. Staff must handle the review queue. An approved support contact is pending.
 

@@ -14,7 +14,7 @@ Require both artists to follow each other before sending a direct message, inclu
 
 Save editable marks, layer order and visibility, the active tool and a rendered preview together. Write each document atomically before publishing its new state to observers. Preserve private drawings, imported films, profiles and unsent messages. Keep starter artwork and archived correspondence distinct from live service outcomes. Require an explicit server acknowledgement to mark a message sent or delivered or an artwork published.
 
-Use the Tata Supabase project for authentication and community data. Keep privileged keys on the server. Scope private data to the authenticated user and preserve legacy on-device libraries when switching accounts. Keep in-app purchases outside this backend. Wallet uses StoreKit 1 with seven consumable slots. Leave product IDs, quantities and prices unassigned until supplied by the owner.
+Use the Tata Supabase project for authentication and community data. Keep privileged keys on the server. Scope private data to the authenticated user and preserve legacy on-device libraries when switching accounts. Keep in-app purchases outside this backend. Wallet uses StoreKit 1 and the seven owner-supplied Diamond consumables in `Tata/Profile/WalletCatalog.swift`. Match their quantities and US reference prices in `Configuration/TataDiamonds.storekit`. Show the offers in a single-column list with localized StoreKit prices at checkout. Verify the signed receipt and commit credit to the purchasing account’s on-device ledger before finishing a purchase. Isolate Xcode, sandbox and production credits.
 
 ## Project and verification
 

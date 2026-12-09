@@ -5,6 +5,8 @@ final class PortfolioStore: ObservableObject {
     @Published private(set) var library = Library()
     @Published private(set) var drawings: [Drawing] = []
     @Published private(set) var sending: Set<UUID> = []
+    @Published private(set) var messageDrafts: [String: MessageDraft] = [:]
+    private var messageDraftsWritable = true
     @Published private(set) var publishing = false
     let service: CommunityService
     @Published var showingSettings = false
@@ -13,6 +15,7 @@ final class PortfolioStore: ObservableObject {
     @Published private(set) var messagePreviews: [String: CommunityService.MessagePreview] = [:]
     private var communityRefresh: Task<Void, Error>?
     @Published var follows: [FollowEdge] = []
+    @Published var relationshipsLoaded = false
     @Published var blocks: Set<String> = []
     @Published var hiddenItems: Set<String> = []
     @Published var unread: [String: Int] = [:]
@@ -20,7 +23,7 @@ final class PortfolioStore: ObservableObject {
     var socialReadID = UUID()
     private(set) var markVersions: [String: Int] = [:]
     private var profileVersion = 0
-    private var commentVersion = 0
+    private var commentVersions: [String: Int] = [:]
     var films: [Film] {
         let shared = library.sharedFilms ?? []
         let ids = Set(shared.map { $0.id.lowercased() })
@@ -29,10 +32,9 @@ final class PortfolioStore: ObservableObject {
     func visible(_ author: String, _ item: String) -> Bool {
         !blocks.contains(author) && !hiddenItems.contains(author.lowercased()) && !hiddenItems.contains(item.lowercased())
     }
-    private var pendingMarks: Set<String> = []
-    @Published private(set) var filmLikes: [String: CommunityService.FilmLikes] = [:]
-    @Published private(set) var savingFilmLikes: Set<String> = []
-    private var filmLikeRequests: [String: UUID] = [:]
+    @Published private(set) var savingReactions: Set<String> = []
+    @Published private(set) var reactions: [String: CommunityService.Reactions] = [:]
+    private var reactionReads: [String: UUID] = [:]
     private var currentDrawingKey: String { service.account.map { "currentDrawing-" + $0.uuidString } ?? "currentDrawing" }
     var contacts: [Artist] { service.available ? directory.filter { $0.id != library.profile.id && visible($0.id, $0.id) } : Artist.contacts }
 
@@ -53,6 +55,7 @@ final class PortfolioStore: ObservableObject {
     private var protectedDrawings: Set<String> = []
     private(set) var loadIssue: String?
     private var libraryURL: URL { folder.appendingPathComponent("Library.json") }
+    private var messageDraftsURL: URL { folder.appendingPathComponent("MessageDrafts.json") }
     private var draftsURL: URL { folder.appendingPathComponent("Drawings", isDirectory: true) }
 
     init(account: UUID?) {
@@ -80,6 +83,17 @@ final class PortfolioStore: ObservableObject {
         } catch {
             libraryWritable = false
             loadIssue = "Your library could not be opened. Existing data has been preserved."
+        }
+        if libraryWritable, FileManager.default.fileExists(atPath: messageDraftsURL.path) {
+            do {
+                let data = try Data(contentsOf: messageDraftsURL)
+                let restored = try JSONDecoder().decode([String: MessageDraft].self, from: data)
+                let queued = Set(library.messages.map(\.id))
+                messageDrafts = restored.filter { !queued.contains($0.value.id) }
+            } catch {
+                messageDraftsWritable = false
+                loadIssue = "Your message drafts could not be opened. Existing drafts have been preserved."
+            }
         }
         do {
             let files = try FileManager.default.contentsOfDirectory(at: draftsURL, includingPropertiesForKeys: nil)
@@ -154,54 +168,47 @@ final class PortfolioStore: ObservableObject {
                 }
             }
         }
-        guard service.available, !library.films.contains(where: { $0.id == id && $0.filename != nil }) else {
+        guard service.available, films.first(where: { $0.id == id })?.filename == nil else {
             perform { try apply() }
             return
         }
-        let key = kind + "/" + id
-        guard pendingMarks.insert(key).inserted else { return }
+        guard savingReactions.insert(id).inserted else { return }
+        reactionReads[id] = nil
         Task {
-            defer { pendingMarks.remove(key) }
+            defer { savingReactions.remove(id) }
             do {
                 try await service.setMark(id, kind: kind, enabled: enabled)
+                markVersions[kind + "/" + id, default: 0] += 1
                 try apply()
-                markVersions[key, default: 0] += 1
+                reactions[id] = nil
+                try? await readReactions(for: id)
             } catch is CancellationError {} catch { Alerts.show(error.localizedDescription) }
         }
     }
 
-    func refreshFilmLikes(_ film: Film) async {
-        guard film.filename == nil, service.available, !savingFilmLikes.contains(film.id) else { return }
+    func refreshInteractions(for id: String) async {
+        guard service.available else { return }
+        async let discussion: Void = refreshComments(for: id)
+        if !savingReactions.contains(id) { try? await readReactions(for: id) }
+        _ = try? await discussion
+    }
+
+    private func readReactions(for id: String) async throws {
         let token = UUID()
-        filmLikeRequests[film.id] = token
-        do {
-            let value = try await service.filmLikes(film.id)
-            guard !Task.isCancelled, filmLikeRequests[film.id] == token else { return }
-            filmLikes[film.id] = value
-        } catch {
-            if !Task.isCancelled, filmLikeRequests[film.id] == token { filmLikes[film.id] = nil }
+        reactionReads[id] = token
+        let value = try await service.reactions(for: id)
+        guard !Task.isCancelled, reactionReads[id] == token else { return }
+        let likedChanged = library.liked.contains(id) != value.liked
+        let savedChanged = library.saved.contains(id) != value.saved
+        if likedChanged || savedChanged {
+            try saveState { state in
+                if value.liked { state.liked.insert(id) } else { state.liked.remove(id) }
+                if value.saved { state.saved.insert(id) } else { state.saved.remove(id) }
+            }
+            if likedChanged { markVersions["liked/" + id, default: 0] += 1 }
+            if savedChanged { markVersions["saved/" + id, default: 0] += 1 }
         }
-    }
-
-    func toggleFilmLike(_ film: Film) {
-        guard service.available, film.filename == nil else {
-            toggle(film.id, saved: false)
-            return
-        }
-        guard savingFilmLikes.insert(film.id).inserted else { return }
-        filmLikeRequests[film.id] = nil
-        let liked = filmLikes[film.id]?.liked ?? library.liked.contains(film.id)
-        Task {
-            defer { savingFilmLikes.remove(film.id) }
-            do {
-                let result = try await service.filmLikes(film.id, setting: !liked)
-                markVersions["liked/" + film.id, default: 0] += 1
-                filmLikes[film.id] = result
-                try saveState { state in
-                    if result.liked { state.liked.insert(film.id) } else { state.liked.remove(film.id) }
-                }
-            } catch is CancellationError {} catch { Alerts.show(error.localizedDescription) }
-        }
+        reactions[id] = value
     }
 
     func refreshCommunity(afterPublication: Bool = false) async throws {
@@ -223,7 +230,7 @@ final class PortfolioStore: ObservableObject {
     private func loadCommunity() async throws {
         let versions = markVersions
         let profileStart = profileVersion
-        let commentsStart = commentVersion
+        let commentsStart = commentVersions
         if let account = service.account { try await service.ensureProfile(Artist.account(account)) }
         async let artists = service.artists()
         async let feed = service.works()
@@ -252,17 +259,24 @@ final class PortfolioStore: ObservableObject {
             return result
         }
         try saveState { state in
-            let deviceFilms = Set(state.films.filter { $0.filename != nil }.map(\.id))
+            let sharedIDs = Set(movies.map { $0.id.lowercased() })
+            let deviceFilms = Set(state.films.filter { $0.filename != nil && !sharedIDs.contains($0.id.lowercased()) }.map(\.id))
             state.cachedWorks = works
             state.sharedFilms = movies
             state.saved = merged(bookmarks, state.saved, "saved").union(state.saved.intersection(deviceFilms))
             state.liked = merged(likes, state.liked, "liked").union(state.liked.intersection(deviceFilms))
             if profileStart == profileVersion, let profile = people.first(where: { $0.id == state.profile.id }) { state.profile = profile }
-            if commentsStart == commentVersion { state.comments = state.comments.filter { $0.local } + comments }
+            let updatedThreads = Set(commentVersions.keys.filter { commentVersions[$0] != commentsStart[$0] })
+            state.comments = state.comments.filter { $0.local || updatedThreads.contains($0.itemID) }
+                + comments.filter { !updatedThreads.contains($0.itemID) }
         }
     }
-    @Published private(set) var publicComments: [FilmComment] = []
-    var allComments: [FilmComment] { (library.comments + publicComments).filter { visible($0.author, $0.id.uuidString) } }
+    @Published private(set) var publicComments: [CommunityComment] = []
+    var allComments: [CommunityComment] { (library.comments + publicComments).filter { visible($0.author, $0.id.uuidString) } }
+
+    func comments(for item: String, localOnly: Bool = false) -> [CommunityComment] {
+        allComments.filter { $0.itemID == item && (!service.available || $0.local == localOnly) }
+    }
 
     func editProfile(_ profile: Artist) async throws {
         let value = service.available ? try await service.updateProfile(profile) : profile
@@ -270,16 +284,30 @@ final class PortfolioStore: ObservableObject {
         profileVersion += 1
     }
 
-    func addComment(_ message: FilmComment) async throws {
+    func refreshComments(for item: String) async throws {
+        let version = commentVersions[item]
+        let rows = try await service.comments(for: item)
+        try Task.checkCancellation()
+        guard version == commentVersions[item],
+              library.comments.filter({ !$0.local && $0.itemID == item }) != rows else { return }
+        try saveState { state in
+            state.comments.removeAll { !$0.local && $0.itemID == item }
+            state.comments += rows
+        }
+        commentVersions[item, default: 0] += 1
+    }
+
+    func addComment(_ message: CommunityComment) async throws {
+        var confirmed = message
         if !message.local {
             if let account = service.account { try await service.ensureProfile(Artist.account(account)) }
-            try await service.addComment(message)
+            confirmed = try await service.addComment(message)
         }
         try saveState { state in
-            state.comments.removeAll { $0.id == message.id }
-            state.comments.append(message)
+            state.comments.removeAll { $0.id == confirmed.id }
+            state.comments.append(confirmed)
         }
-        commentVersion += 1
+        commentVersions[message.itemID, default: 0] += 1
     }
 
     @discardableResult
@@ -324,7 +352,7 @@ final class PortfolioStore: ObservableObject {
         publishing = true
         defer { publishing = false }
         let drawing = try saveDrawing()
-        guard drawing.hasArt, !drawing.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+        guard easel.hasVisibleArtwork, !drawing.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
             let jpeg = Painting.image(drawing, width: drawing.format.pixels.width).jpegData(compressionQuality: 0.92)
         else {
             throw Notice("Add a title and a drawing before publishing.")
@@ -344,12 +372,30 @@ final class PortfolioStore: ObservableObject {
         return work
     }
 
-    func holdMessage(thread: String, body: String, attachment: Artwork?) throws -> UUID {
+    func editMessageDraft(_ thread: String, update: (inout MessageDraft) -> Void) throws {
+        guard libraryWritable, messageDraftsWritable else { throw Notice("Your message drafts are unavailable for changes.") }
+        var draft = messageDrafts[thread] ?? MessageDraft()
+        update(&draft)
+        let value = draft.text.isEmpty && draft.attachment == nil ? nil : draft
+        guard messageDrafts[thread] != value else { return }
+        var next = messageDrafts
+        next[thread] = value
+        try JSONEncoder().encode(next).write(to: messageDraftsURL, options: .atomic)
+        messageDrafts = next
+    }
+
+    func enqueueMessageDraft(_ thread: String) throws -> UUID {
         guard canSend(to: thread) else { throw DirectMessageRestriction.mutualFollowRequired }
+        guard let draft = messageDrafts[thread] else { throw Notice("Add a message or a photo.") }
+        let body = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !body.isEmpty || draft.attachment != nil else { throw Notice("Add a message or a photo.") }
         let message = ChatEntry(
-            thread: thread, author: library.profile.id, body: body, time: Date(), attachment: attachment, attachmentVersion: 2,
+            id: draft.id, thread: thread, author: library.profile.id, body: body, time: Date(), attachment: draft.attachment, attachmentVersion: 2,
             status: .unsent)
+        // The committed outbox ID consumes this draft, even if the app closes before cleanup.
         try saveState { $0.messages.append(message) }
+        messageDrafts.removeValue(forKey: thread)
+        try? JSONEncoder().encode(messageDrafts).write(to: messageDraftsURL, options: .atomic)
         return message.id
     }
 

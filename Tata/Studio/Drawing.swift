@@ -94,8 +94,6 @@ struct Drawing: Codable, Identifiable, Equatable {
         active = layer.id
     }
 
-    var hasArt: Bool { layers.contains { $0.visible && ($0.opacity ?? 1) > 0 && ($0.base != nil || $0.marks.contains { !$0.erasing }) } }
-
     static func studies() -> [Drawing] {
         var poppy = Drawing()
         poppy.id = UUID(uuidString: "B5BB1E86-31FF-47BB-A975-530E53640001")!
@@ -131,6 +129,30 @@ extension UIColor {
 }
 
 enum Painting {
+    static func hasVisibleArtwork(_ document: Drawing) -> Bool {
+        guard document.layers.contains(where: {
+            $0.visible && ($0.opacity ?? 1) > 0 && ($0.base != nil || $0.marks.contains { !$0.erasing && !$0.points.isEmpty })
+        }) else { return false }
+        let size = document.format.pixels
+        let width = Int(size.width)
+        let height = Int(size.height)
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                      bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue),
+              let data = context.data else { return false }
+        let rect = CGRect(origin: .zero, size: size)
+        let pixels = data.assumingMemoryBound(to: UInt32.self)
+        context.setFillColor(UIColor(rgb: document.paper.hex).cgColor)
+        context.fill(CGRect(x: 0, y: 0, width: size.width, height: size.height))
+        let paper = pixels.pointee
+        context.translateBy(x: 0, y: size.height)
+        context.scaleBy(x: 1, y: -1)
+        UIGraphicsPushContext(context)
+        render(document, in: rect, context: context)
+        UIGraphicsPopContext()
+        return UnsafeBufferPointer(start: pixels, count: width * height).contains { $0 != paper }
+    }
+
     static func render(_ document: Drawing, in rect: CGRect, context: CGContext, live: Mark? = nil) {
         context.saveGState()
         context.clip(to: rect)
@@ -208,6 +230,7 @@ enum Painting {
 @MainActor
 final class Easel: ObservableObject {
     @Published private(set) var document: Drawing
+    private(set) var hasVisibleArtwork: Bool
     @Published private(set) var dirty = false
     var erasing: Bool {
         get { document.eraserSelected ?? false }
@@ -218,11 +241,15 @@ final class Easel: ObservableObject {
     var canUndo: Bool { !past.isEmpty }
     var canRedo: Bool { !future.isEmpty }
 
-    init(_ document: Drawing) { self.document = document }
+    init(_ document: Drawing) {
+        self.document = document
+        hasVisibleArtwork = Painting.hasVisibleArtwork(document)
+    }
 
     func open(_ document: Drawing) {
         past.removeAll()
         future.removeAll()
+        hasVisibleArtwork = Painting.hasVisibleArtwork(document)
         self.document = document
         dirty = false
     }
@@ -237,7 +264,10 @@ final class Easel: ObservableObject {
             future.removeAll()
         }
         let artworkChanged = next.layers != document.layers || next.paper != document.paper || next.format != document.format
-        if artworkChanged { next.preview = nil }
+        if artworkChanged {
+            next.preview = nil
+            hasVisibleArtwork = Painting.hasVisibleArtwork(next)
+        }
         if artworkChanged || next.title != document.title || next.caption != document.caption ||
             next.medium != document.medium || next.category != document.category {
             next.publicationKey = UUID()
@@ -254,6 +284,7 @@ final class Easel: ObservableObject {
     func undo() {
         guard let previous = past.popLast() else { return }
         future.append(document)
+        hasVisibleArtwork = Painting.hasVisibleArtwork(previous)
         document = previous
         dirty = true
     }
@@ -261,6 +292,7 @@ final class Easel: ObservableObject {
     func redo() {
         guard let next = future.popLast() else { return }
         past.append(document)
+        hasVisibleArtwork = Painting.hasVisibleArtwork(next)
         document = next
         dirty = true
     }

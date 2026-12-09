@@ -30,6 +30,7 @@ struct StudioView: View {
                 Rule(dark: true)
                 HStack {
                     Text(doc.title).font(.editorial(26)).lineLimit(1)
+                        .accessibilityIdentifier("studio.drawing." + doc.id.uuidString)
                     Spacer()
                     if doc.layers.first(where: { $0.id == doc.active })?.visible == false {
                         Button("Layer hidden") { panel = .layers }.font(.label(12)).foregroundStyle(Paint.blue)
@@ -93,11 +94,11 @@ struct StudioView: View {
                 HStack(spacing: 12) {
                     Pill(
                         title: justSaved ? "Draft saved" : "Save draft", primary: false,
-                        enabled: doc.hasArt || easel.dirty
+                        enabled: easel.hasVisibleArtwork || easel.dirty
                     ) {
                         if store.perform({ try store.saveDrawing() }) { justSaved = true }
                     }.frame(maxWidth: 140)
-                    Pill(title: "Continue", icon: "next", enabled: doc.hasArt) {
+                    Pill(title: "Continue", icon: "next", enabled: easel.hasVisibleArtwork) {
                         if store.perform({ try store.saveDrawing() }) { route.open(.publish) }
                     }
                 }

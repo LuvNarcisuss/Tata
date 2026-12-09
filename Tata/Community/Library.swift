@@ -37,6 +37,7 @@ struct Artwork: Identifiable, Codable, Hashable {
     var receipt: String?
     var sourceDrawing: UUID?
     var remoteImage: String?
+    var publishedAt: Date?
 
     static let collection = [
         Artwork(
@@ -62,6 +63,12 @@ struct Artwork: Identifiable, Codable, Hashable {
             id: "studio-light", title: "Studio light", medium: "Watercolor", category: "Painting", artist: "jun",
             image: "studio-light", caption: "A sketch of the studio this morning."),
     ]
+}
+
+struct MessageDraft: Codable, Equatable {
+    var id = UUID()
+    var text = ""
+    var attachment: Artwork?
 }
 
 struct ChatEntry: Identifiable, Codable {
@@ -104,14 +111,19 @@ struct ChatEntry: Identifiable, Codable {
     }()
 }
 
-struct FilmComment: Codable, Identifiable {
+struct CommunityComment: Codable, Identifiable, Equatable {
     var id = UUID()
-    var film: String
+    var itemID: String
     var author: String
     var text: String
     var createdAt: Date?
     var parentID: UUID?
     var local = false
+
+    enum CodingKeys: String, CodingKey {
+        case id, author, text, createdAt, parentID, local
+        case itemID = "film"
+    }
 }
 
 struct Film: Identifiable, Codable, Equatable {
@@ -123,6 +135,7 @@ struct Film: Identifiable, Codable, Equatable {
     var thumbnail: Data?
     var objectPath: String?
     var filename: String?
+    var publishedAt: Date?
     static let coast = Film(
         id: "cobalt-coast", title: "Cobalt coast", author: "theo",
         caption: "Building the cove in three layers of gouache.", poster: "cobalt-coast")
@@ -142,14 +155,14 @@ struct Library: Codable {
     var published: [Artwork] = []
     var films: [Film] = [.coast]
     var comments = [
-        FilmComment(
-            id: UUID(uuidString: "7BFDE822-6EAE-4403-B7B5-000000000001")!, film: Film.coast.id, author: "alma",
+        CommunityComment(
+            id: UUID(uuidString: "7BFDE822-6EAE-4403-B7B5-000000000001")!, itemID: Film.coast.id, author: "alma",
             text: "That blue against the roof tiles!"),
-        FilmComment(
-            id: UUID(uuidString: "7BFDE822-6EAE-4403-B7B5-000000000002")!, film: Film.coast.id, author: "jun",
+        CommunityComment(
+            id: UUID(uuidString: "7BFDE822-6EAE-4403-B7B5-000000000002")!, itemID: Film.coast.id, author: "jun",
             text: "Love the shape of those shadows."),
-        FilmComment(
-            id: UUID(uuidString: "7BFDE822-6EAE-4403-B7B5-000000000003")!, film: Film.coast.id, author: "nora",
+        CommunityComment(
+            id: UUID(uuidString: "7BFDE822-6EAE-4403-B7B5-000000000003")!, itemID: Film.coast.id, author: "nora",
             text: "The dry brush marks feel like sea foam."),
     ]
 }

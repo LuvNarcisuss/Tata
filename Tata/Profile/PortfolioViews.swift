@@ -6,12 +6,15 @@ enum PortfolioSection: String, CaseIterable {
     case works = "Works"
     case saved = "Saved"
     case liked = "Liked"
+    case drafts = "Drafts"
 }
 
 struct ProfileView: View {
     @EnvironmentObject private var store: PortfolioStore
     @EnvironmentObject private var route: Navigation
+    private let horizontalInset: CGFloat = 20
     private var owner: Artist { store.library.profile }
+    private var publishedFilms: [Film] { store.films.filter { $0.author == owner.id && $0.objectPath != nil } }
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
@@ -41,37 +44,44 @@ struct ProfileView: View {
                     Portrait(artist: owner, size: 70).overlay { Circle().stroke(Paint.paper, lineWidth: 4) }.padding(
                         .leading, 8)
                 }
-                Text(owner.name).font(.editorial(48))
-                Text(owner.bio).foregroundStyle(Paint.secondary)
-                Rule(dark: true).padding(.top, 6)
-                HStack {
-                    Text("\(store.ownWorks.count) works")
-                    Spacer()
-                    ConnectionsButton(artistID: owner.id, list: .followers)
-                    Spacer()
-                    ConnectionsButton(artistID: owner.id, list: .following)
-                }.font(.label(13)).padding(.vertical, 4)
-                Rule()
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(owner.name).font(.editorial(48))
+                    if !owner.bio.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(owner.bio).foregroundStyle(Paint.secondary).padding(.top, 4)
+                    }
+                    HStack {
+                        WorkCount(count: store.ownWorks.count + publishedFilms.count)
+                        Spacer()
+                        ConnectionsButton(artistID: owner.id, list: .followers)
+                        Spacer()
+                        ConnectionsButton(artistID: owner.id, list: .following)
+                    }.font(.label(13))
+                    Rule(dark: true)
+                }
                 Button { route.open(.wallet) } label: {
                     HStack {
                         Label("Wallet", systemImage: "wallet.pass")
                         Spacer()
                         Glyph(name: "next", size: 16)
-                    }.frame(minHeight: 44)
-                }.foregroundStyle(Paint.blue)
-                Chips(names: PortfolioSection.allCases.map(\.rawValue) + ["Drafts"], selected: route.portfolioSection.rawValue) { name in
+                    }
+                    .padding(.horizontal, horizontalInset)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .padding(.horizontal, -horizontalInset)
+                .foregroundStyle(Paint.blue)
+                Chips(names: PortfolioSection.allCases.map(\.rawValue), selected: route.portfolioSection.rawValue) { name in
                     if let section = PortfolioSection(rawValue: name) {
                         route.portfolioSection = section
-                    } else {
-                        route.open(.drafts)
                     }
                 }
                 switch route.portfolioSection {
                 case .works: publishedPortfolio
                 case .saved: MarkedWorks(liked: false)
                 case .liked: MarkedWorks(liked: true)
+                case .drafts: PortfolioDrafts()
                 }
-            }.padding(.horizontal, 20).padding(.vertical, 6)
+            }.padding(.horizontal, horizontalInset).padding(.vertical, 6)
         }.refreshable {
             do { try await store.refreshCommunity() } catch { if !Task.isCancelled { Alerts.show(error.localizedDescription) } }
         }.paperPage()
@@ -93,7 +103,7 @@ struct ProfileView: View {
             }
             WorkGrid(works: Array(store.ownWorks.dropFirst(3)))
         }
-        ProfileFilms(films: store.films.filter { $0.author == owner.id && $0.objectPath != nil })
+        ProfileFilms(films: publishedFilms)
         ProfileFilms(films: store.films.filter { $0.author == owner.id && $0.filename != nil }, title: "Private films")
     }
 
@@ -102,6 +112,7 @@ struct ProfileView: View {
             route.open(.art(work))
         } label: {
             ArtImage(asset: work.image, data: work.preview).clipShape(RoundedRectangle(cornerRadius: 6))
+                .contentShape(Rectangle())
         }.accessibilityLabel(work.title)
     }
 }
@@ -114,7 +125,7 @@ struct ArtistProfileView: View {
     var body: some View {
         let artist = store.artist(artistID)
         let works = store.works.filter { $0.artist == artistID }
-        let films = store.films.filter { $0.author == artistID }
+        let films = store.films.filter { $0.author == artistID && $0.filename == nil }
         VStack(spacing: 6) {
             PageHeader(title: "Artist profile")
             ScrollView {
@@ -127,18 +138,19 @@ struct ArtistProfileView: View {
                         }
                     }
                     HStack(spacing: 16) {
+                        WorkCount(count: works.count + films.count)
                         ConnectionsButton(artistID: artistID, list: .followers)
                         ConnectionsButton(artistID: artistID, list: .following)
                     }.font(.label(13))
                     if artistID != store.library.profile.id {
                         let following = store.follows.contains { $0.target == artistID && $0.owner == store.library.profile.id }
                         HStack {
-                            Button(following ? "Unfollow" : "Follow") {
+                            Button(store.relationshipsLoaded ? (following ? "Unfollow" : "Follow") : "Loading…") {
                                 Task {
                                     do { try await store.setRelationship(artistID, blocking: false, enabled: !following) }
                                     catch { Alerts.show(error.localizedDescription) }
                                 }
-                            }.disabled(store.socialWrites.contains(artistID))
+                            }.disabled(!store.relationshipsLoaded || store.socialWrites.contains(artistID))
                             if store.canSend(to: artistID) {
                                 Button("Message") { route.open(.chat(artistID)) }
                             }
@@ -148,15 +160,27 @@ struct ArtistProfileView: View {
                     }
                     if !artist.bio.isEmpty { Text(artist.bio).font(.label(15)) }
                     Rule(dark: true)
-                    if !works.isEmpty {
-                        Text("Works").font(.editorial(28))
-                        WorkGrid(works: works)
+                    Text("Works").font(.editorial(28))
+                    if works.isEmpty && films.isEmpty {
+                        EmptyNote(title: "No published works yet.")
+                    } else {
+                        WorkGrid(works: works, films: films)
                     }
-                    ProfileFilms(films: films.filter { $0.filename == nil })
                 }.padding(.horizontal, 20).padding(.vertical, 12)
+            }.refreshable {
+                do { try await store.refreshCommunity() }
+                catch { if !Task.isCancelled { Alerts.show(error.localizedDescription) } }
             }
         }.paperPage()
-            .task(id: artistID) { try? await store.refreshMessageRelationship(with: artistID) }
+            .task(id: artistID) { try? await store.refreshCommunity() }
+    }
+}
+
+private struct WorkCount: View {
+    let count: Int
+    var body: some View {
+        Text(count == 1 ? "1 work" : "\(count) works")
+            .accessibilityIdentifier("profile.workCount")
     }
 }
 
@@ -200,10 +224,15 @@ private struct ConnectionsButton: View {
     @EnvironmentObject private var route: Navigation
 
     var body: some View {
+        let count = list.artists(for: artistID, in: store).count
+        let label = store.relationshipsLoaded
+            ? (list == .followers && count == 1 ? "1 follower" : "\(count) \(list.rawValue.lowercased())")
+            : "— " + list.rawValue.lowercased()
         Button { route.open(.connections(artistID, list)) } label: {
-            Text("\(list.artists(for: artistID, in: store).count) \(list.rawValue.lowercased())")
+            Text(label)
                 .frame(minHeight: 44)
-        }.accessibilityIdentifier("connections." + list.rawValue)
+        }.accessibilityLabel(store.relationshipsLoaded ? label : list.rawValue + ", count unavailable")
+            .accessibilityIdentifier("connections." + list.rawValue)
     }
 }
 
@@ -212,6 +241,7 @@ struct ConnectionsView: View {
     let list: RelationshipList
     @EnvironmentObject private var store: PortfolioStore
     @EnvironmentObject private var route: Navigation
+    @State private var loadError: String?
 
     var body: some View {
         let artists = list.artists(for: artistID, in: store)
@@ -222,12 +252,25 @@ struct ConnectionsView: View {
                     ForEach(artists) { artist in
                         ContactRow(artist: artist, subtitle: "@" + artist.handle) { route.open(.artist(artist.id)) }
                     }
-                    if artists.isEmpty {
+                    if !store.relationshipsLoaded {
+                        if let loadError {
+                            Text(loadError)
+                            Button("Retry") { Task { await load() } }
+                        } else {
+                            ProgressView("Loading artists")
+                        }
+                    } else if artists.isEmpty {
                         EmptyNote(title: list == .followers ? "No followers yet." : "Not following any artists yet.")
                     }
                 }.padding(.horizontal, 20)
             }
-        }.paperPage()
+        }.paperPage().task { if !store.relationshipsLoaded { await load() } }
+    }
+
+    private func load() async {
+        loadError = nil
+        do { try await store.refreshSocial() }
+        catch { if !Task.isCancelled { loadError = error.localizedDescription } }
     }
 }
 
@@ -259,59 +302,46 @@ private struct MarkedWorks: View {
     }
 }
 
-struct CollectionTitle: View {
-    let title: String
-    let count: Int
-    let unit: String
-    var body: some View {
-        VStack {
-            HStack(alignment: .lastTextBaseline) {
-                Text(title).font(.editorial(45))
-                Spacer()
-                Text(String(format: "%02d", count) + " " + unit).font(.meta())
-            }
-            Rule(dark: true)
-        }.padding(.vertical, 5)
-    }
-}
-
-struct DraftsView: View {
+private struct PortfolioDrafts: View {
     @EnvironmentObject private var store: PortfolioStore
     @EnvironmentObject private var route: Navigation
     var body: some View {
-        VStack(spacing: 10) {
-            PageHeader(title: "My portfolio")
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    CollectionTitle(title: "Drafts", count: store.drawings.count, unit: "DRAFTS")
-                    ForEach(store.drawings) { drawing in
-                        Button {
-                            if store.perform({ try store.openDrawing(drawing) }) { route.select(.studio) }
-                        } label: {
-                            HStack(spacing: 15) {
-                                ArtImage(asset: drawing.layers.compactMap(\.base).first ?? "", data: drawing.preview)
-                                    .frame(width: 120, height: 150).clipShape(RoundedRectangle(cornerRadius: 6))
-                                VStack(alignment: .leading, spacing: 8) {
-                                    Text(drawing.medium.uppercased()).font(.meta())
-                                    Text(drawing.title).font(.editorial(27)).multilineTextAlignment(.leading)
-                                    Text(drawing.changed, style: .relative).font(.label(13)).foregroundStyle(
-                                        Paint.secondary)
-                                    Spacer()
-                                    HStack {
-                                        Text("Open in Studio")
-                                        Spacer()
-                                        Glyph(name: "up-right", size: 16)
-                                    }.foregroundStyle(Paint.blue)
-                                }.padding(.vertical, 10)
-                            }.frame(minHeight: 150)
-                        }
-                        Rule()
-                    }
-                }.padding(.horizontal, 20)
+        LazyVStack(alignment: .leading, spacing: 12) {
+            HStack {
+                let count = store.drawings.count
+                Text(count == 1 ? "1 draft" : "\(count) drafts").font(.meta()).foregroundStyle(Paint.secondary)
+                Spacer()
+                Button { route.open(.newCanvas) } label: {
+                    HStack(spacing: 5) {
+                        Glyph(name: "plus", size: 16)
+                        Text("New canvas")
+                    }.frame(minHeight: 44).contentShape(Rectangle())
+                }.foregroundStyle(Paint.blue)
             }
-            Pill(title: "New canvas", icon: "plus") { route.open(.newCanvas) }.padding(.horizontal, 20).padding(
-                .vertical, 12)
-        }.paperPage()
+            ForEach(store.drawings) { drawing in
+                Button {
+                    if store.perform({ try store.openDrawing(drawing) }) { route.select(.studio) }
+                } label: {
+                    HStack(spacing: 15) {
+                        ArtImage(asset: drawing.layers.compactMap(\.base).first ?? "", data: drawing.preview)
+                            .frame(width: 120, height: 150).clipShape(RoundedRectangle(cornerRadius: 6))
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(drawing.medium.uppercased()).font(.meta())
+                            Text(drawing.title).font(.editorial(27)).multilineTextAlignment(.leading)
+                            Text(drawing.changed, style: .relative).font(.label(13)).foregroundStyle(Paint.secondary)
+                            Spacer()
+                            HStack {
+                                Text("Open in Studio")
+                                Spacer()
+                                Glyph(name: "up-right", size: 16)
+                            }.foregroundStyle(Paint.blue)
+                        }.padding(.vertical, 10)
+                    }.frame(minHeight: 150).contentShape(Rectangle())
+                }.accessibilityIdentifier("draft." + drawing.id.uuidString)
+                Rule()
+            }
+        }
     }
 }
 

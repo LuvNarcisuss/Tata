@@ -5,6 +5,18 @@
 	};
 	objectVersion = 56;
 	objects = {
+		DA7000000000000000000101 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletCatalog.swift; sourceTree = "<group>"; };
+		DA7000000000000000000201 = { isa = PBXBuildFile; fileRef = DA7000000000000000000101; };
+		DA7000000000000000000102 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletLedger.swift; sourceTree = "<group>"; };
+		DA7000000000000000000202 = { isa = PBXBuildFile; fileRef = DA7000000000000000000102; };
+		DA7000000000000000000103 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiamondWallet.swift; sourceTree = "<group>"; };
+		DA7000000000000000000203 = { isa = PBXBuildFile; fileRef = DA7000000000000000000103; };
+		DA7000000000000000000104 = { isa = PBXFileReference; lastKnownFileType = text; path = Configuration/TataDiamonds.storekit; sourceTree = SOURCE_ROOT; };
+		DA7000000000000000000204 = { isa = PBXBuildFile; fileRef = DA7000000000000000000104; };
+		DA7000000000000000000300 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (DA7000000000000000000204,); runOnlyForDeploymentPostprocessing = 0; };
+		DA7000000000000000000400 = { isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/tikhop/TPInAppReceipt.git"; requirement = { kind = exactVersion; version = 4.0.2; }; };
+		DA7000000000000000000401 = { isa = XCSwiftPackageProductDependency; package = DA7000000000000000000400; productName = TPInAppReceipt; };
+		DA7000000000000000000402 = { isa = PBXBuildFile; productRef = DA7000000000000000000401; };
 A77A11000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityJourneyTests.swift; sourceTree = "<group>"; };
 A77A11000000000000000002 = { isa = PBXBuildFile; fileRef = A77A11000000000000000001; };
 A77A11000000000000000003 = { isa = PBXGroup; path = TataUITests; children = (A77A11000000000000000001,); sourceTree = "<group>"; };
@@ -15,7 +27,7 @@ A77A11000000000000000007 = { isa = PBXTargetDependency; target = 0E8A3AD980EC179
 A77A11000000000000000008 = { isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_TARGET_NAME = Tata; TARGETED_DEVICE_FAMILY = 1; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; name = Debug; };
 A77A11000000000000000009 = { isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_TARGET_NAME = Tata; TARGETED_DEVICE_FAMILY = 1; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; name = Release; };
 A77A1100000000000000000A = { isa = XCConfigurationList; buildConfigurations = (A77A11000000000000000008,A77A11000000000000000009,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77A1100000000000000000A; buildPhases = (A77A11000000000000000005,); dependencies = (A77A11000000000000000007,); buildRules = (); name = TataUITests; productName = TataUITests; productReference = A77A11000000000000000004; productType = "com.apple.product-type.bundle.ui-testing"; };
+A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77A1100000000000000000A; buildPhases = (A77A11000000000000000005,DA7000000000000000000300,); dependencies = (A77A11000000000000000007,); buildRules = (); name = TataUITests; productName = TataUITests; productReference = A77A11000000000000000004; productType = "com.apple.product-type.bundle.ui-testing"; };
 
 		AA1234567890ABCD00000002 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityActions.swift; sourceTree = "<group>"; };
 		BB1234567890ABCD00000002 = { isa = PBXBuildFile; fileRef = AA1234567890ABCD00000002; };
@@ -163,6 +175,12 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 			);
 			sourceTree = "<group>";
 		};
+		C8AA00000000000000000101 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatPhoto.swift; sourceTree = "<group>"; };
+		C8AA00000000000000000201 = { isa = PBXBuildFile; fileRef = C8AA00000000000000000101; };
+		C8AA00000000000000000102 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCallScreen.swift; sourceTree = "<group>"; };
+		C8AA00000000000000000202 = { isa = PBXBuildFile; fileRef = C8AA00000000000000000102; };
+		C8AA00000000000000000103 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCallMedia.swift; sourceTree = "<group>"; };
+		C8AA00000000000000000203 = { isa = PBXBuildFile; fileRef = C8AA00000000000000000103; };
 		F99365E220C7FF651C01A401 = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -177,6 +195,9 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 			isa = PBXGroup;
 			path = Inbox;
 			children = (
+				C8AA00000000000000000101,
+				C8AA00000000000000000102,
+				C8AA00000000000000000103,
 				F99365E220C7FF651C01A401,
 			);
 			sourceTree = "<group>";
@@ -196,6 +217,9 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 			path = Profile;
 			children = (
 				AA1234567890ABCD00000001,
+				DA7000000000000000000101,
+				DA7000000000000000000102,
+				DA7000000000000000000103,
 				C0DBDF2EE6AB7B26545B5DDA,
 			);
 			sourceTree = "<group>";
@@ -301,6 +325,7 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 			isa = PBXGroup;
 			children = (
 				3A2A88DEEFF3D1D23E496597,
+				DA7000000000000000000104,
                 A77A11000000000000000003,
 				FBDC4F23F93125BBEEAE800C,
 			);
@@ -314,6 +339,9 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 				9A7A00000000000000000002,
 				BB1234567890ABCD00000002,
 				BB1234567890ABCD00000001,
+				DA7000000000000000000201,
+				DA7000000000000000000202,
+				DA7000000000000000000203,
 				14FDB48F14D026CCD0EE4490,
 				E4301CF58F81378230788AB7,
 				0F368195F90C1580409A1FDD,
@@ -322,6 +350,9 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 				5DA9B5F5FA6E50F613793D4B,
 				387B48520051C147695BD2DE,
 				E59EF1FC5CB508FD9960EDE1,
+				C8AA00000000000000000201,
+				C8AA00000000000000000202,
+				C8AA00000000000000000203,
 				25BAD3190946F68A0DDFA006,
 				098DF8056A720C79D7AC9A07,
 				59A13E6EF04B08FD103861AC,
@@ -335,6 +366,7 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 			buildActionMask = 2147483647;
 			files = (
 				A17100000000000000000003,
+				DA7000000000000000000402,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -452,7 +484,7 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 		};
 		0E8A3AD980EC179856012B7E = {
 			isa = PBXNativeTarget;
-			packageProductDependencies = (A17100000000000000000002,);
+			packageProductDependencies = (A17100000000000000000002,DA7000000000000000000401,);
 			buildConfigurationList = C57128001CE614BF8549D6BB;
 			buildPhases = (
 				618F1122C97F2A4F1196BFB7,
@@ -470,7 +502,7 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 		};
 		98F54143AB4E86B28C3AFEE0 = {
 			isa = PBXProject;
-			packageReferences = (A17100000000000000000001,);
+			packageReferences = (A17100000000000000000001,DA7000000000000000000400,);
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
@@ -478,6 +510,7 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 				TargetAttributes = {
 					0E8A3AD980EC179856012B7E = {
 						CreatedOnToolsVersion = 16.0;
+						SystemCapabilities = { com.apple.InAppPurchase = { enabled = 1; }; };
 					};
 				};
 			};

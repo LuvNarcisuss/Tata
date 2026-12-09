@@ -22,6 +22,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Preview your camera on this iPhone.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Preview your microphone level on this iPhone.</string>
 	<key>TataAgreementEdition</key>
 	<string>2026-12-08</string>
 	<key>TataSupabaseURL</key>

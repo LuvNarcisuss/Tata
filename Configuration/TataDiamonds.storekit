@@ -1,0 +1,120 @@
+{
+  "identifier": "FE5F50EE-39F3-427C-B301-1BAE5E1CFA16",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "18E17CE3-A567-44A0-8659-CA66DBE19B54",
+      "localizations": [
+        {
+          "description": "Add 400 Diamonds to your Tata wallet.",
+          "displayName": "400 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "dklyamfqhdzzaxto",
+      "referenceName": "400 Diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "2332AC8E-9626-40CD-8733-69DD793B289D",
+      "localizations": [
+        {
+          "description": "Add 800 Diamonds to your Tata wallet.",
+          "displayName": "800 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "lerduponpyottsjm",
+      "referenceName": "800 Diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "8742ECF0-2BDA-4D1B-B7A0-4A2FE6F0FDD1",
+      "localizations": [
+        {
+          "description": "Add 2,450 Diamonds to your Tata wallet.",
+          "displayName": "2,450 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "mfamchzujhofhxzc",
+      "referenceName": "2,450 Diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "B3F9EEE6-E01D-42FF-8A99-53E935E723B2",
+      "localizations": [
+        {
+          "description": "Add 5,150 Diamonds to your Tata wallet.",
+          "displayName": "5,150 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "sswgczfcuropsvbh",
+      "referenceName": "5,150 Diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "63988214-D5DB-4812-8BED-E47ED8BC10D2",
+      "localizations": [
+        {
+          "description": "Add 10,800 Diamonds to your Tata wallet.",
+          "displayName": "10,800 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "gsexvzesijevnrss",
+      "referenceName": "10,800 Diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "49.99",
+      "familyShareable": false,
+      "internalID": "F22E6E61-0DC6-4EFE-963C-7BA20666A442",
+      "localizations": [
+        {
+          "description": "Add 29,400 Diamonds to your Tata wallet.",
+          "displayName": "29,400 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "yzwhxybzsdmahoex",
+      "referenceName": "29,400 Diamonds",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "99.99",
+      "familyShareable": false,
+      "internalID": "2EB73F4A-F08D-42C3-9091-4E41AB53108E",
+      "localizations": [
+        {
+          "description": "Add 63,700 Diamonds to your Tata wallet.",
+          "displayName": "63,700 Diamonds",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "wcuqchyoaasrntzn",
+      "referenceName": "63,700 Diamonds",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "USA"
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

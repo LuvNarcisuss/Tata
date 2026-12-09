@@ -27,29 +27,81 @@ struct Wordmark: View {
 
 struct WorkGrid: View {
     let works: [Artwork]
+    var films: [Film] = []
     var compact = false
     var byArtist = false
     @EnvironmentObject private var store: PortfolioStore
     @EnvironmentObject private var route: Navigation
+
+    private enum Item: Identifiable {
+        case work(Artwork)
+        case film(Film)
+
+        var id: String {
+            switch self {
+            case .work(let work): return "artwork." + work.id
+            case .film(let film): return "profile.film." + film.id
+            }
+        }
+
+        var publishedAt: Date? {
+            switch self {
+            case .work(let work): return work.publishedAt
+            case .film(let film): return film.publishedAt
+            }
+        }
+    }
+
+    private var items: [Item] {
+        let drawings = works.map(Item.work)
+        guard !films.isEmpty else { return drawings }
+        return (drawings + films.map(Item.film)).sorted {
+            if $0.publishedAt == $1.publishedAt { return $0.id < $1.id }
+            return ($0.publishedAt ?? .distantPast) > ($1.publishedAt ?? .distantPast)
+        }
+    }
+
     var body: some View {
         LazyVGrid(
             columns: [GridItem(.flexible(), spacing: 11), GridItem(.flexible())], alignment: .leading, spacing: 24
         ) {
-            ForEach(works) { work in
-                Button {
-                    route.open(.art(work))
-                } label: {
-                    VStack(alignment: .leading, spacing: 3) {
-                        ArtImage(asset: work.image, data: work.preview)
-                            .aspectRatio(compact ? 171 / 108 : 171 / 180, contentMode: .fit)
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
-                        Text(work.title).font(.label(15)).fontWeight(.medium)
-                        Text(byArtist ? store.artist(work.artist).name : work.medium).font(.label(12)).foregroundStyle(
-                            Paint.secondary)
-                    }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                }.accessibilityIdentifier("artwork." + work.id)
+            ForEach(items) { item in
+                Group {
+                    switch item {
+                    case .work(let work):
+                        Button { route.open(.art(work)) } label: {
+                            tile(work.title, subtitle: byArtist ? store.artist(work.artist).name : work.medium,
+                                 asset: work.image, preview: work.preview)
+                        }
+                    case .film(let film):
+                        Button {
+                            route.filmID = film.id
+                            route.select(.films)
+                        } label: {
+                            tile(film.title, subtitle: "Process film", asset: film.poster,
+                                 preview: film.thumbnail, film: true)
+                        }
+                    }
+                }.accessibilityIdentifier(item.id)
             }
         }
+    }
+
+    private func tile(_ title: String, subtitle: String, asset: String, preview: Data?, film: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ArtImage(asset: asset, data: preview)
+                .aspectRatio(compact ? 171 / 108 : 171 / 180, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .overlay(alignment: .topTrailing) {
+                    if film {
+                        Image(systemName: "film").font(.caption.bold()).foregroundStyle(.white)
+                            .padding(6).background(.black.opacity(0.7), in: Circle()).padding(6)
+                            .accessibilityHidden(true)
+                    }
+                }
+            Text(title).font(.label(15)).fontWeight(.medium)
+            Text(subtitle).font(.label(12)).foregroundStyle(Paint.secondary)
+        }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
     }
 }
 
@@ -58,7 +110,9 @@ struct GalleryView: View {
     @EnvironmentObject private var route: Navigation
     @State private var filter = "For you"
     private var collection: [Artwork] { store.works.filter { filter == "For you" || $0.category == filter } }
-    private var focus: Artwork? { collection.first(where: { $0.id == "red-collar" }) ?? collection.first }
+    private var focus: Artwork? {
+        collection.first { $0.receipt != nil } ?? collection.first { $0.id == "red-collar" } ?? collection.first
+    }
 
     var body: some View {
         ScrollView {
@@ -81,6 +135,7 @@ struct GalleryView: View {
                                 anchor: UnitPoint(x: 0.5, y: work.id == "red-collar" ? 0.35 : 0.5)
                             ).aspectRatio(353 / 276, contentMode: .fit)
                                 .clipShape(RoundedRectangle(cornerRadius: 6))
+                                .contentShape(Rectangle())
                         }.accessibilityLabel("Open " + work.title)
                         HStack(alignment: .top) {
                             Text("IN FOCUS").font(.meta()).padding(.horizontal, 18).padding(.vertical, 6)
@@ -88,7 +143,8 @@ struct GalleryView: View {
                             Spacer()
                             IconButton(
                                 icon: store.library.saved.contains(work.id) ? "saved" : "bookmark",
-                                label: "Save " + work.title, circle: false, fill: Paint.paper
+                                label: (store.library.saved.contains(work.id) ? "Unsave " : "Save ") + work.title,
+                                circle: false, fill: Paint.paper
                             ) { store.toggle(work.id, saved: true) }
                         }.padding(10)
                     }
@@ -164,9 +220,11 @@ struct ArtworkView: View {
     private var saved: Bool { store.library.saved.contains(work.id) }
     private var liked: Bool { store.library.liked.contains(work.id) }
     private var listed: Bool { store.works.contains { $0.id == work.id } }
+    private var discussion: [CommunityComment] { store.comments(for: work.id) }
 
     @State private var fullImage: Data?
-    @State private var total: Int?
+    @State private var showingComments = false
+    @Environment(\.scenePhase) private var phase
 
     private var shareImage: Image {
         let artwork = (fullImage ?? work.preview).flatMap { UIImage(data: $0) } ?? UIImage(named: work.image)
@@ -204,48 +262,47 @@ struct ArtworkView: View {
                             }
                         }
                     }.padding(.vertical, 9)
+                    if work.receipt != nil && work.artist == store.library.profile.id {
+                        Label("Published to the community", systemImage: "checkmark").font(.label(13)).foregroundStyle(Paint.blue)
+                    }
                     Rule()
                     Text(work.caption).font(.label(15)).lineSpacing(5).padding(.vertical, 6)
                 }.padding(.horizontal, 20)
             }
             VStack(spacing: 8) {
                 Rule()
-                if work.receipt != nil && work.artist == store.library.profile.id {
-                    HStack {
-                        Label("Published to the community", systemImage: "checkmark").foregroundStyle(Paint.blue)
-                        Spacer()
-                        shareButton
-                    }.padding(.horizontal, 14).background(Paint.wash)
-                } else {
-                    HStack(spacing: 20) {
-                        if listed {
-                            Button {
-                                store.toggle(work.id, saved: false)
-                            } label: {
-                                HStack {
-                                    Glyph(name: liked ? "heart-filled" : "heart")
-                                    Text(total.map(String.init) ?? (liked ? "Liked" : "Like"))
-                                }
-                            }.frame(minHeight: 44)
-                            Button {
-                                store.toggle(work.id, saved: true)
-                            } label: {
-                                HStack {
-                                    Glyph(name: saved ? "saved" : "bookmark")
-                                    Text(saved ? "Saved" : "Save")
-                                }
-                            }.frame(minHeight: 44)
+                if listed, let latest = discussion.last(where: { $0.parentID == nil }) {
+                    DiscussionExcerpt(comment: latest, artist: store.artist(latest.author)) { showingComments = true }
+                }
+                HStack(spacing: 12) {
+                    if listed {
+                        ReactionButton(icon: liked ? "heart-filled" : "heart", count: store.reactions[work.id]?.likes,
+                                       label: liked ? "Unlike artwork" : "Like artwork") {
+                            store.toggle(work.id, saved: false)
                         }
-                        Spacer()
-                        shareButton
+                        .accessibilityAddTraits(liked ? .isSelected : [])
+                        .disabled(store.savingReactions.contains(work.id))
+                        ReactionButton(icon: "comment", count: discussion.count, label: "Artwork comments") { showingComments = true }
+                        ReactionButton(icon: saved ? "saved" : "bookmark", count: store.reactions[work.id]?.saves,
+                                       label: saved ? "Unsave artwork" : "Bookmark artwork") {
+                            store.toggle(work.id, saved: true)
+                        }
+                        .accessibilityAddTraits(saved ? .isSelected : [])
+                        .disabled(store.savingReactions.contains(work.id))
                     }
+                    Spacer(minLength: 0)
+                    shareButton
                 }
             }.padding(.horizontal, 20).padding(.bottom, 6)
         }.paperPage()
             .task(id: work.artist) { try? await store.refreshMessageRelationship(with: work.artist) }
-            .task(id: liked) {
-                guard listed else { return }
-                do { total = try await store.service.likeCount(work.id) } catch { total = nil }
+            .sheet(isPresented: $showingComments) {
+                CommentsView(itemID: work.id).preferredColorScheme(.light)
+                    .presentationDetents([.fraction(0.62), .large])
+                    .presentationBackground(Paint.paper).presentationDragIndicator(.visible)
+            }
+            .task(id: listed && phase == .active ? work.id : nil) {
+                if listed && phase == .active { await store.refreshInteractions(for: work.id) }
             }
             .task(id: work.id) {
                 guard let path = work.remoteImage else { return }

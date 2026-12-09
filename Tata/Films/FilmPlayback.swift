@@ -4,7 +4,8 @@ import SwiftUI
 @MainActor
 final class FilmPlayback: ObservableObject {
     let player = AVPlayer()
-    @Published private(set) var ready = false
+    @Published private(set) var readyFilmID: String?
+    private var ready: Bool { readyFilmID != nil }
     @Published private(set) var elapsed: Double = 0
     @Published private(set) var duration: Double = 0
     @Published private(set) var playing = false
@@ -28,7 +29,7 @@ final class FilmPlayback: ObservableObject {
         observer = nil
         completion = nil
         player.replaceCurrentItem(with: nil)
-        ready = false
+        readyFilmID = nil
         unavailable = false
         playing = false
         duration = 0
@@ -36,7 +37,7 @@ final class FilmPlayback: ObservableObject {
         wantsPlay = true
     }
 
-    func load(_ url: URL?) async {
+    func load(_ url: URL?, for filmID: String) async {
         clear()
         guard let url else { return }
         let token = generation
@@ -57,10 +58,10 @@ final class FilmPlayback: ObservableObject {
                     switch item.status {
                     case .readyToPlay:
                         self.duration = seconds
-                        self.ready = true
+                        self.readyFilmID = filmID
                         self.reconcile()
                     case .failed:
-                        self.ready = false
+                        self.readyFilmID = nil
                         self.unavailable = true
                         self.player.pause()
                     default: break
