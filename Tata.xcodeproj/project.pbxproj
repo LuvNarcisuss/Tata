@@ -5,508 +5,263 @@
 	};
 	objectVersion = 56;
 	objects = {
-		DA7000000000000000000110 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingTemplate.swift; sourceTree = "<group>"; };
-		DA7000000000000000000210 = { isa = PBXBuildFile; fileRef = DA7000000000000000000110; };
-		DA7000000000000000000101 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletCatalog.swift; sourceTree = "<group>"; };
-		DA7000000000000000000201 = { isa = PBXBuildFile; fileRef = DA7000000000000000000101; };
-		DA7000000000000000000102 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletLedger.swift; sourceTree = "<group>"; };
-		DA7000000000000000000202 = { isa = PBXBuildFile; fileRef = DA7000000000000000000102; };
-		DA7000000000000000000103 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiamondWallet.swift; sourceTree = "<group>"; };
-		DA7000000000000000000203 = { isa = PBXBuildFile; fileRef = DA7000000000000000000103; };
-		DA7000000000000000000104 = { isa = PBXFileReference; lastKnownFileType = text; path = Configuration/TataDiamonds.storekit; sourceTree = SOURCE_ROOT; };
-		DA7000000000000000000204 = { isa = PBXBuildFile; fileRef = DA7000000000000000000104; };
-		DA7000000000000000000300 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (DA7000000000000000000204,); runOnlyForDeploymentPostprocessing = 0; };
-		DA7000000000000000000400 = { isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/tikhop/TPInAppReceipt.git"; requirement = { kind = exactVersion; version = 4.0.2; }; };
-		DA7000000000000000000401 = { isa = XCSwiftPackageProductDependency; package = DA7000000000000000000400; productName = TPInAppReceipt; };
-		DA7000000000000000000402 = { isa = PBXBuildFile; productRef = DA7000000000000000000401; };
-A77A11000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityJourneyTests.swift; sourceTree = "<group>"; };
-A77A11000000000000000002 = { isa = PBXBuildFile; fileRef = A77A11000000000000000001; };
-A77A11000000000000000003 = { isa = PBXGroup; path = TataUITests; children = (A77A11000000000000000001,); sourceTree = "<group>"; };
-A77A11000000000000000004 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TataUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-A77A11000000000000000005 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A77A11000000000000000002,); runOnlyForDeploymentPostprocessing = 0; };
-A77A11000000000000000006 = { isa = PBXContainerItemProxy; containerPortal = 98F54143AB4E86B28C3AFEE0; proxyType = 1; remoteGlobalIDString = 0E8A3AD980EC179856012B7E; remoteInfo = Tata; };
-A77A11000000000000000007 = { isa = PBXTargetDependency; target = 0E8A3AD980EC179856012B7E; targetProxy = A77A11000000000000000006; };
-A77A11000000000000000008 = { isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_TARGET_NAME = Tata; TARGETED_DEVICE_FAMILY = 1; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; name = Debug; };
-A77A11000000000000000009 = { isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_TARGET_NAME = Tata; TARGETED_DEVICE_FAMILY = 1; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; }; name = Release; };
-A77A1100000000000000000A = { isa = XCConfigurationList; buildConfigurations = (A77A11000000000000000008,A77A11000000000000000009,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77A1100000000000000000A; buildPhases = (A77A11000000000000000005,DA7000000000000000000300,); dependencies = (A77A11000000000000000007,); buildRules = (); name = TataUITests; productName = TataUITests; productReference = A77A11000000000000000004; productType = "com.apple.product-type.bundle.ui-testing"; };
 
-		AA1234567890ABCD00000002 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityActions.swift; sourceTree = "<group>"; };
-		BB1234567890ABCD00000002 = { isa = PBXBuildFile; fileRef = AA1234567890ABCD00000002; };
-		AA1234567890ABCD00000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wallet.swift; sourceTree = "<group>"; };
-		BB1234567890ABCD00000001 = { isa = PBXBuildFile; fileRef = AA1234567890ABCD00000001; };
-		9A7A00000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Agreements.swift; sourceTree = "<group>"; };
-		9A7A00000000000000000002 = { isa = PBXBuildFile; fileRef = 9A7A00000000000000000001; };
-		9A7A00000000000000000003 = { isa = PBXFileReference; lastKnownFileType = image.pdf; path = TataTermsOfService.pdf; sourceTree = "<group>"; };
-		9A7A00000000000000000004 = { isa = PBXBuildFile; fileRef = 9A7A00000000000000000003; };
-		9A7A00000000000000000005 = { isa = PBXFileReference; lastKnownFileType = image.pdf; path = TataPrivacyPolicy.pdf; sourceTree = "<group>"; };
-		9A7A00000000000000000006 = { isa = PBXBuildFile; fileRef = 9A7A00000000000000000005; };
-		74BA8936601E4C09A8FFB101 = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = AccountEntry.swift;
-			sourceTree = "<group>";
+/* Begin PBXBuildFile section */
+		098DF8056A720C79D7AC9A07 /* PortfolioViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DBDF2EE6AB7B26545B5DDA /* PortfolioViews.swift */; };
+		0CD20E614AF4B79C8B412174 /* DrawingWorkflow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C19BB3E22707E6BE08BADCE /* DrawingWorkflow.swift */; };
+		0F368195F90C1580409A1FDD /* TataApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E8BFBAEB88341EA0050163 /* TataApp.swift */; };
+		14FDB48F14D026CCD0EE4490 /* PortfolioStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152A4394F5CB91A8A63D6A65 /* PortfolioStore.swift */; };
+		2123312CE1F20D0191D0E257 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FD6017C26CBAFB163A9A9668 /* Assets.xcassets */; };
+		22A71927F0B38413B3EE8173 /* StudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 530821BBB4481211C6CA2D72 /* StudioView.swift */; };
+		25BAD3190946F68A0DDFA006 /* Conversations.swift in Sources */ = {isa = PBXBuildFile; fileRef = F99365E220C7FF651C01A401 /* Conversations.swift */; };
+		387B48520051C147695BD2DE /* FilmPlayback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4914650F2EDAAD307F91F77A /* FilmPlayback.swift */; };
+		59A13E6EF04B08FD103861AC /* Drawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 718B6D952F4DC46B7CC06260 /* Drawing.swift */; };
+		5DA9B5F5FA6E50F613793D4B /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FDFC3647C4EDA457D53061 /* Library.swift */; };
+		74BA8936601E4C09A8FFB102 /* AccountEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BA8936601E4C09A8FFB101 /* AccountEntry.swift */; };
+		775500AE16721043087DDB1E /* CommunityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD15C5B102ABA7D54F21CF77 /* CommunityService.swift */; };
+		9A7A00000000000000000002 /* Agreements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7A00000000000000000001 /* Agreements.swift */; };
+		9A7A00000000000000000004 /* TataTermsOfService.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 9A7A00000000000000000003 /* TataTermsOfService.pdf */; };
+		9A7A00000000000000000006 /* TataPrivacyPolicy.pdf in Resources */ = {isa = PBXBuildFile; fileRef = 9A7A00000000000000000005 /* TataPrivacyPolicy.pdf */; };
+		9ACFC7A2D5A2F8ED5167FAC9 /* Gallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9265F6864794300AF7AE33A /* Gallery.swift */; };
+		A17100000000000000000003 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = A17100000000000000000002 /* Supabase */; };
+		A77A11000000000000000002 /* CommunityJourneyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A77A11000000000000000001 /* CommunityJourneyTests.swift */; };
+		BB1234567890ABCD00000001 /* Wallet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1234567890ABCD00000001 /* Wallet.swift */; };
+		BB1234567890ABCD00000002 /* CommunityActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1234567890ABCD00000002 /* CommunityActions.swift */; };
+		C8AA00000000000000000201 /* ChatPhoto.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8AA00000000000000000101 /* ChatPhoto.swift */; };
+		C8AA00000000000000000202 /* ChatCallScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8AA00000000000000000102 /* ChatCallScreen.swift */; };
+		C8AA00000000000000000203 /* ChatCallMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8AA00000000000000000103 /* ChatCallMedia.swift */; };
+		DA7000000000000000000201 /* WalletCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7000000000000000000101 /* WalletCatalog.swift */; };
+		DA7000000000000000000202 /* WalletLedger.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7000000000000000000102 /* WalletLedger.swift */; };
+		DA7000000000000000000203 /* DiamondWallet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7000000000000000000103 /* DiamondWallet.swift */; };
+		DA7000000000000000000204 /* Configuration/TataDiamonds.storekit in Resources */ = {isa = PBXBuildFile; fileRef = DA7000000000000000000104 /* Configuration/TataDiamonds.storekit */; };
+		DA7000000000000000000210 /* DrawingTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7000000000000000000110 /* DrawingTemplate.swift */; };
+		DA7000000000000000000402 /* TPInAppReceipt in Frameworks */ = {isa = PBXBuildFile; productRef = DA7000000000000000000401 /* TPInAppReceipt */; };
+		E4301CF58F81378230788AB7 /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EC66677741DB8386BEDBD56 /* Style.swift */; };
+		E59EF1FC5CB508FD9960EDE1 /* FilmsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE7DB015F91D1E093462857A /* FilmsView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A77A11000000000000000006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0E8A3AD980EC179856012B7E;
+			remoteInfo = Tata;
 		};
-		74BA8936601E4C09A8FFB102 = {
-			isa = PBXBuildFile;
-			fileRef = 74BA8936601E4C09A8FFB101;
-		};
-        A17100000000000000000001 = {
-            isa = XCRemoteSwiftPackageReference;
-            repositoryURL = "https://github.com/supabase/supabase-swift.git";
-            requirement = { kind = exactVersion; version = 2.55.8; };
-        };
-        A17100000000000000000002 = {
-            isa = XCSwiftPackageProductDependency;
-            package = A17100000000000000000001;
-            productName = Supabase;
-        };
-        A17100000000000000000003 = {
-            isa = PBXBuildFile;
-            productRef = A17100000000000000000002;
-        };
-		152A4394F5CB91A8A63D6A65 = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = PortfolioStore.swift;
-			sourceTree = "<group>";
-		};
-		14FDB48F14D026CCD0EE4490 = {
-			isa = PBXBuildFile;
-			fileRef = 152A4394F5CB91A8A63D6A65;
-		};
-		6EC66677741DB8386BEDBD56 = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = Style.swift;
-			sourceTree = "<group>";
-		};
-		E4301CF58F81378230788AB7 = {
-			isa = PBXBuildFile;
-			fileRef = 6EC66677741DB8386BEDBD56;
-		};
-		01E8BFBAEB88341EA0050163 = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = TataApp.swift;
-			sourceTree = "<group>";
-		};
-		0F368195F90C1580409A1FDD = {
-			isa = PBXBuildFile;
-			fileRef = 01E8BFBAEB88341EA0050163;
-		};
-		D45F72567C128575D32721F6 = {
-			isa = PBXGroup;
-			path = Application;
-			children = (
-				9A7A00000000000000000001,
-				74BA8936601E4C09A8FFB101,
-				152A4394F5CB91A8A63D6A65,
-				6EC66677741DB8386BEDBD56,
-				01E8BFBAEB88341EA0050163,
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		01E8BFBAEB88341EA0050163 /* TataApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TataApp.swift; sourceTree = "<group>"; };
+		152A4394F5CB91A8A63D6A65 /* PortfolioStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioStore.swift; sourceTree = "<group>"; };
+		2C19BB3E22707E6BE08BADCE /* DrawingWorkflow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingWorkflow.swift; sourceTree = "<group>"; };
+		4914650F2EDAAD307F91F77A /* FilmPlayback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilmPlayback.swift; sourceTree = "<group>"; };
+		530821BBB4481211C6CA2D72 /* StudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioView.swift; sourceTree = "<group>"; };
+		69FDFC3647C4EDA457D53061 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		6D795F13C8C22E022040EE00 /* Tata.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tata.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6EC66677741DB8386BEDBD56 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
+		718B6D952F4DC46B7CC06260 /* Drawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Drawing.swift; sourceTree = "<group>"; };
+		74BA8936601E4C09A8FFB101 /* AccountEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountEntry.swift; sourceTree = "<group>"; };
+		9A7A00000000000000000001 /* Agreements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Agreements.swift; sourceTree = "<group>"; };
+		9A7A00000000000000000003 /* TataTermsOfService.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = TataTermsOfService.pdf; sourceTree = "<group>"; };
+		9A7A00000000000000000005 /* TataPrivacyPolicy.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = TataPrivacyPolicy.pdf; sourceTree = "<group>"; };
+		9D954C602E8AD9E6F74CBF14 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A77A11000000000000000001 /* CommunityJourneyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityJourneyTests.swift; sourceTree = "<group>"; };
+		A77A11000000000000000004 /* TataUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TataUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA1234567890ABCD00000001 /* Wallet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wallet.swift; sourceTree = "<group>"; };
+		AA1234567890ABCD00000002 /* CommunityActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityActions.swift; sourceTree = "<group>"; };
+		C0DBDF2EE6AB7B26545B5DDA /* PortfolioViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortfolioViews.swift; sourceTree = "<group>"; };
+		C8AA00000000000000000101 /* ChatPhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatPhoto.swift; sourceTree = "<group>"; };
+		C8AA00000000000000000102 /* ChatCallScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCallScreen.swift; sourceTree = "<group>"; };
+		C8AA00000000000000000103 /* ChatCallMedia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCallMedia.swift; sourceTree = "<group>"; };
+		CD15C5B102ABA7D54F21CF77 /* CommunityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityService.swift; sourceTree = "<group>"; };
+		D9265F6864794300AF7AE33A /* Gallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gallery.swift; sourceTree = "<group>"; };
+		DA7000000000000000000101 /* WalletCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletCatalog.swift; sourceTree = "<group>"; };
+		DA7000000000000000000102 /* WalletLedger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletLedger.swift; sourceTree = "<group>"; };
+		DA7000000000000000000103 /* DiamondWallet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiamondWallet.swift; sourceTree = "<group>"; };
+		DA7000000000000000000104 /* Configuration/TataDiamonds.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Configuration/TataDiamonds.storekit; sourceTree = SOURCE_ROOT; };
+		DA7000000000000000000110 /* DrawingTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingTemplate.swift; sourceTree = "<group>"; };
+		DE7DB015F91D1E093462857A /* FilmsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilmsView.swift; sourceTree = "<group>"; };
+		F99365E220C7FF651C01A401 /* Conversations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversations.swift; sourceTree = "<group>"; };
+		FD6017C26CBAFB163A9A9668 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6DDAA9C0EA5B0E693F0D1C16 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A17100000000000000000003 /* Supabase in Frameworks */,
+				DA7000000000000000000402 /* TPInAppReceipt in Frameworks */,
 			);
-			sourceTree = "<group>";
+			runOnlyForDeploymentPostprocessing = 0;
 		};
-		CD15C5B102ABA7D54F21CF77 = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = CommunityService.swift;
-			sourceTree = "<group>";
-		};
-		775500AE16721043087DDB1E = {
-			isa = PBXBuildFile;
-			fileRef = CD15C5B102ABA7D54F21CF77;
-		};
-		D9265F6864794300AF7AE33A = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = Gallery.swift;
-			sourceTree = "<group>";
-		};
-		9ACFC7A2D5A2F8ED5167FAC9 = {
-			isa = PBXBuildFile;
-			fileRef = D9265F6864794300AF7AE33A;
-		};
-		69FDFC3647C4EDA457D53061 = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = Library.swift;
-			sourceTree = "<group>";
-		};
-		5DA9B5F5FA6E50F613793D4B = {
-			isa = PBXBuildFile;
-			fileRef = 69FDFC3647C4EDA457D53061;
-		};
-		FBFB809672F129A315ACBB96 = {
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		064939C61B5A671F7E4B741C /* Profile */ = {
 			isa = PBXGroup;
-			path = Community;
 			children = (
-				AA1234567890ABCD00000002,
-				CD15C5B102ABA7D54F21CF77,
-				D9265F6864794300AF7AE33A,
-				69FDFC3647C4EDA457D53061,
+				AA1234567890ABCD00000001 /* Wallet.swift */,
+				DA7000000000000000000101 /* WalletCatalog.swift */,
+				DA7000000000000000000102 /* WalletLedger.swift */,
+				DA7000000000000000000103 /* DiamondWallet.swift */,
+				C0DBDF2EE6AB7B26545B5DDA /* PortfolioViews.swift */,
 			);
-			sourceTree = "<group>";
-		};
-		4914650F2EDAAD307F91F77A = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = FilmPlayback.swift;
-			sourceTree = "<group>";
-		};
-		387B48520051C147695BD2DE = {
-			isa = PBXBuildFile;
-			fileRef = 4914650F2EDAAD307F91F77A;
-		};
-		DE7DB015F91D1E093462857A = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = FilmsView.swift;
-			sourceTree = "<group>";
-		};
-		E59EF1FC5CB508FD9960EDE1 = {
-			isa = PBXBuildFile;
-			fileRef = DE7DB015F91D1E093462857A;
-		};
-		F38F1FF6931DFF462F22F082 = {
-			isa = PBXGroup;
-			path = Films;
-			children = (
-				4914650F2EDAAD307F91F77A,
-				DE7DB015F91D1E093462857A,
-			);
-			sourceTree = "<group>";
-		};
-		C8AA00000000000000000101 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatPhoto.swift; sourceTree = "<group>"; };
-		C8AA00000000000000000201 = { isa = PBXBuildFile; fileRef = C8AA00000000000000000101; };
-		C8AA00000000000000000102 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCallScreen.swift; sourceTree = "<group>"; };
-		C8AA00000000000000000202 = { isa = PBXBuildFile; fileRef = C8AA00000000000000000102; };
-		C8AA00000000000000000103 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatCallMedia.swift; sourceTree = "<group>"; };
-		C8AA00000000000000000203 = { isa = PBXBuildFile; fileRef = C8AA00000000000000000103; };
-		F99365E220C7FF651C01A401 = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = Conversations.swift;
-			sourceTree = "<group>";
-		};
-		25BAD3190946F68A0DDFA006 = {
-			isa = PBXBuildFile;
-			fileRef = F99365E220C7FF651C01A401;
-		};
-		0837248BC1C030C1EDBE37A2 = {
-			isa = PBXGroup;
-			path = Inbox;
-			children = (
-				C8AA00000000000000000101,
-				C8AA00000000000000000102,
-				C8AA00000000000000000103,
-				F99365E220C7FF651C01A401,
-			);
-			sourceTree = "<group>";
-		};
-		C0DBDF2EE6AB7B26545B5DDA = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = PortfolioViews.swift;
-			sourceTree = "<group>";
-		};
-		098DF8056A720C79D7AC9A07 = {
-			isa = PBXBuildFile;
-			fileRef = C0DBDF2EE6AB7B26545B5DDA;
-		};
-		064939C61B5A671F7E4B741C = {
-			isa = PBXGroup;
 			path = Profile;
-			children = (
-				AA1234567890ABCD00000001,
-				DA7000000000000000000101,
-				DA7000000000000000000102,
-				DA7000000000000000000103,
-				C0DBDF2EE6AB7B26545B5DDA,
-			);
 			sourceTree = "<group>";
 		};
-		FD6017C26CBAFB163A9A9668 = {
-			isa = PBXFileReference;
-			lastKnownFileType = folder.assetcatalog;
-			path = Assets.xcassets;
-			sourceTree = "<group>";
-		};
-		2123312CE1F20D0191D0E257 = {
-			isa = PBXBuildFile;
-			fileRef = FD6017C26CBAFB163A9A9668;
-		};
-		9D954C602E8AD9E6F74CBF14 = {
-			isa = PBXFileReference;
-			lastKnownFileType = text.plist.xml;
-			path = Info.plist;
-			sourceTree = "<group>";
-		};
-		A024F06580C79B7582C3806A = {
+		0837248BC1C030C1EDBE37A2 /* Inbox */ = {
 			isa = PBXGroup;
-			path = Resources;
 			children = (
-				9A7A00000000000000000003,
-				9A7A00000000000000000005,
-				FD6017C26CBAFB163A9A9668,
-				9D954C602E8AD9E6F74CBF14,
+				C8AA00000000000000000101 /* ChatPhoto.swift */,
+				C8AA00000000000000000102 /* ChatCallScreen.swift */,
+				C8AA00000000000000000103 /* ChatCallMedia.swift */,
+				F99365E220C7FF651C01A401 /* Conversations.swift */,
 			);
+			path = Inbox;
 			sourceTree = "<group>";
 		};
-		718B6D952F4DC46B7CC06260 = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = Drawing.swift;
-			sourceTree = "<group>";
-		};
-		59A13E6EF04B08FD103861AC = {
-			isa = PBXBuildFile;
-			fileRef = 718B6D952F4DC46B7CC06260;
-		};
-		2C19BB3E22707E6BE08BADCE = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = DrawingWorkflow.swift;
-			sourceTree = "<group>";
-		};
-		0CD20E614AF4B79C8B412174 = {
-			isa = PBXBuildFile;
-			fileRef = 2C19BB3E22707E6BE08BADCE;
-		};
-		530821BBB4481211C6CA2D72 = {
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			path = StudioView.swift;
-			sourceTree = "<group>";
-		};
-		22A71927F0B38413B3EE8173 = {
-			isa = PBXBuildFile;
-			fileRef = 530821BBB4481211C6CA2D72;
-		};
-		66423F1B01CAF17AC8DF9DA8 = {
+		3A2A88DEEFF3D1D23E496597 /* Tata */ = {
 			isa = PBXGroup;
-			path = Studio;
 			children = (
-				718B6D952F4DC46B7CC06260,
-				DA7000000000000000000110,
-				2C19BB3E22707E6BE08BADCE,
-				530821BBB4481211C6CA2D72,
+				D45F72567C128575D32721F6 /* Application */,
+				FBFB809672F129A315ACBB96 /* Community */,
+				F38F1FF6931DFF462F22F082 /* Films */,
+				0837248BC1C030C1EDBE37A2 /* Inbox */,
+				064939C61B5A671F7E4B741C /* Profile */,
+				A024F06580C79B7582C3806A /* Resources */,
+				66423F1B01CAF17AC8DF9DA8 /* Studio */,
 			);
-			sourceTree = "<group>";
-		};
-		3A2A88DEEFF3D1D23E496597 = {
-			isa = PBXGroup;
 			path = Tata;
-			children = (
-				D45F72567C128575D32721F6,
-				FBFB809672F129A315ACBB96,
-				F38F1FF6931DFF462F22F082,
-				0837248BC1C030C1EDBE37A2,
-				064939C61B5A671F7E4B741C,
-				A024F06580C79B7582C3806A,
-				66423F1B01CAF17AC8DF9DA8,
-			);
 			sourceTree = "<group>";
 		};
-		6D795F13C8C22E022040EE00 = {
-			isa = PBXFileReference;
-			explicitFileType = wrapper.application;
-			includeInIndex = 0;
-			path = Tata.app;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		FBDC4F23F93125BBEEAE800C = {
+		66423F1B01CAF17AC8DF9DA8 /* Studio */ = {
 			isa = PBXGroup;
-			name = Products;
 			children = (
-				6D795F13C8C22E022040EE00,
-                A77A11000000000000000004,
+				718B6D952F4DC46B7CC06260 /* Drawing.swift */,
+				DA7000000000000000000110 /* DrawingTemplate.swift */,
+				2C19BB3E22707E6BE08BADCE /* DrawingWorkflow.swift */,
+				530821BBB4481211C6CA2D72 /* StudioView.swift */,
 			);
+			path = Studio;
+			sourceTree = "<group>";
+		};
+		A024F06580C79B7582C3806A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				9A7A00000000000000000003 /* TataTermsOfService.pdf */,
+				9A7A00000000000000000005 /* TataPrivacyPolicy.pdf */,
+				FD6017C26CBAFB163A9A9668 /* Assets.xcassets */,
+				9D954C602E8AD9E6F74CBF14 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		A77A11000000000000000003 /* TataUITests */ = {
+			isa = PBXGroup;
+			children = (
+				A77A11000000000000000001 /* CommunityJourneyTests.swift */,
+			);
+			path = TataUITests;
 			sourceTree = "<group>";
 		};
 		B28B7AF69320201D1CF206EB = {
 			isa = PBXGroup;
 			children = (
-				3A2A88DEEFF3D1D23E496597,
-				DA7000000000000000000104,
-                A77A11000000000000000003,
-				FBDC4F23F93125BBEEAE800C,
+				3A2A88DEEFF3D1D23E496597 /* Tata */,
+				DA7000000000000000000104 /* Configuration/TataDiamonds.storekit */,
+				A77A11000000000000000003 /* TataUITests */,
+				FBDC4F23F93125BBEEAE800C /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		618F1122C97F2A4F1196BFB7 = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				74BA8936601E4C09A8FFB102,
-				9A7A00000000000000000002,
-				BB1234567890ABCD00000002,
-				BB1234567890ABCD00000001,
-				DA7000000000000000000201,
-				DA7000000000000000000202,
-				DA7000000000000000000203,
-				14FDB48F14D026CCD0EE4490,
-				E4301CF58F81378230788AB7,
-				0F368195F90C1580409A1FDD,
-				775500AE16721043087DDB1E,
-				9ACFC7A2D5A2F8ED5167FAC9,
-				5DA9B5F5FA6E50F613793D4B,
-				387B48520051C147695BD2DE,
-				E59EF1FC5CB508FD9960EDE1,
-				C8AA00000000000000000201,
-				C8AA00000000000000000202,
-				C8AA00000000000000000203,
-				25BAD3190946F68A0DDFA006,
-				098DF8056A720C79D7AC9A07,
-				59A13E6EF04B08FD103861AC,
-				DA7000000000000000000210,
-				0CD20E614AF4B79C8B412174,
-				22A71927F0B38413B3EE8173,
+		D45F72567C128575D32721F6 /* Application */ = {
+			isa = PBXGroup;
+			children = (
+				9A7A00000000000000000001 /* Agreements.swift */,
+				74BA8936601E4C09A8FFB101 /* AccountEntry.swift */,
+				152A4394F5CB91A8A63D6A65 /* PortfolioStore.swift */,
+				6EC66677741DB8386BEDBD56 /* Style.swift */,
+				01E8BFBAEB88341EA0050163 /* TataApp.swift */,
 			);
-			runOnlyForDeploymentPostprocessing = 0;
+			path = Application;
+			sourceTree = "<group>";
 		};
-		6DDAA9C0EA5B0E693F0D1C16 = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				A17100000000000000000003,
-				DA7000000000000000000402,
+		F38F1FF6931DFF462F22F082 /* Films */ = {
+			isa = PBXGroup;
+			children = (
+				4914650F2EDAAD307F91F77A /* FilmPlayback.swift */,
+				DE7DB015F91D1E093462857A /* FilmsView.swift */,
 			);
-			runOnlyForDeploymentPostprocessing = 0;
+			path = Films;
+			sourceTree = "<group>";
 		};
-		7228B63E0150643C7AB55AED = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				2123312CE1F20D0191D0E257,
-				9A7A00000000000000000004,
-				9A7A00000000000000000006,
+		FBDC4F23F93125BBEEAE800C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6D795F13C8C22E022040EE00 /* Tata.app */,
+				A77A11000000000000000004 /* TataUITests.xctest */,
 			);
-			runOnlyForDeploymentPostprocessing = 0;
+			name = Products;
+			sourceTree = "<group>";
 		};
-		89E1FD6268CC0F221A2BE178 = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				DEBUG_INFORMATION_FORMAT = dwarf;
-				"ONLY_ACTIVE_ARCH[sdk=iphonesimulator*]" = YES;
-				SWIFT_OPTIMIZATION_LEVEL = -Onone;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
-			};
-			name = Debug;
-		};
-		E6DE6C99132752C914FEF632 = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				DEBUG_INFORMATION_FORMAT = dwarf-with-dsym;
-				SWIFT_OPTIMIZATION_LEVEL = -O;
-			};
-			name = Release;
-		};
-		862894B703A6DEDF96A9DD6C = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				89E1FD6268CC0F221A2BE178,
-				E6DE6C99132752C914FEF632,
+		FBFB809672F129A315ACBB96 /* Community */ = {
+			isa = PBXGroup;
+			children = (
+				AA1234567890ABCD00000002 /* CommunityActions.swift */,
+				CD15C5B102ABA7D54F21CF77 /* CommunityService.swift */,
+				D9265F6864794300AF7AE33A /* Gallery.swift */,
+				69FDFC3647C4EDA457D53061 /* Library.swift */,
 			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			path = Community;
+			sourceTree = "<group>";
 		};
-		7082CC0B6FC1282FCEABD07A = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphoneos*]" = "$(inherited) TataQA*.pdf";
-				PRODUCT_NAME = Tata;
-				PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio;
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
-				TARGETED_DEVICE_FAMILY = 1;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				INFOPLIST_FILE = Tata/Resources/Info.plist;
-				GENERATE_INFOPLIST_FILE = NO;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 1.0;
-				TATA_SUPABASE_URL = "https://yuygizkrzsbuzcctogob.supabase.co";
-				TATA_SUPABASE_KEY = "sb_publishable_JaVH5FFF8DbYJXjkds6WAQ_kq2wYYaP";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-			};
-			name = Debug;
-		};
-		639A7CA24D39909E713B47F7 = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				EXCLUDED_SOURCE_FILE_NAMES = "$(inherited) TataQA*.pdf";
-				PRODUCT_NAME = Tata;
-				PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio;
-				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
-				TARGETED_DEVICE_FAMILY = 1;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
-				INFOPLIST_FILE = Tata/Resources/Info.plist;
-				GENERATE_INFOPLIST_FILE = NO;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 1.0;
-				TATA_SUPABASE_URL = "https://yuygizkrzsbuzcctogob.supabase.co";
-				TATA_SUPABASE_KEY = "sb_publishable_JaVH5FFF8DbYJXjkds6WAQ_kq2wYYaP";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-			};
-			name = Release;
-		};
-		C57128001CE614BF8549D6BB = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				7082CC0B6FC1282FCEABD07A,
-				639A7CA24D39909E713B47F7,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		0E8A3AD980EC179856012B7E = {
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0E8A3AD980EC179856012B7E /* Tata */ = {
 			isa = PBXNativeTarget;
-			packageProductDependencies = (A17100000000000000000002,DA7000000000000000000401,);
-			buildConfigurationList = C57128001CE614BF8549D6BB;
+			buildConfigurationList = C57128001CE614BF8549D6BB /* Build configuration list for PBXNativeTarget "Tata" */;
 			buildPhases = (
-				618F1122C97F2A4F1196BFB7,
-				6DDAA9C0EA5B0E693F0D1C16,
-				7228B63E0150643C7AB55AED,
+				618F1122C97F2A4F1196BFB7 /* Sources */,
+				6DDAA9C0EA5B0E693F0D1C16 /* Frameworks */,
+				7228B63E0150643C7AB55AED /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = Tata;
+			packageProductDependencies = (
+				A17100000000000000000002 /* Supabase */,
+				DA7000000000000000000401 /* TPInAppReceipt */,
+			);
 			productName = Tata;
-			productReference = 6D795F13C8C22E022040EE00;
-			productType = com.apple.product-type.application;
+			productReference = 6D795F13C8C22E022040EE00 /* Tata.app */;
+			productType = "com.apple.product-type.application";
 		};
-		98F54143AB4E86B28C3AFEE0 = {
+		A77A1100000000000000000B /* TataUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A77A1100000000000000000A /* Build configuration list for PBXNativeTarget "TataUITests" */;
+			buildPhases = (
+				A77A11000000000000000005 /* Sources */,
+				DA7000000000000000000300 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A77A11000000000000000007 /* PBXTargetDependency */,
+			);
+			name = TataUITests;
+			productName = TataUITests;
+			productReference = A77A11000000000000000004 /* TataUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* Project object */ = {
 			isa = PBXProject;
-			packageReferences = (A17100000000000000000001,DA7000000000000000000400,);
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
@@ -514,11 +269,15 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 				TargetAttributes = {
 					0E8A3AD980EC179856012B7E = {
 						CreatedOnToolsVersion = 16.0;
-						SystemCapabilities = { com.apple.InAppPurchase = { enabled = 1; }; };
+						SystemCapabilities = {
+							com.apple.InAppPurchase = {
+								enabled = 1;
+							};
+						};
 					};
 				};
 			};
-			buildConfigurationList = 862894B703A6DEDF96A9DD6C;
+			buildConfigurationList = 862894B703A6DEDF96A9DD6C /* Build configuration list for PBXProject "Tata" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -527,14 +286,281 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 				Base,
 			);
 			mainGroup = B28B7AF69320201D1CF206EB;
-			productRefGroup = FBDC4F23F93125BBEEAE800C;
+			packageReferences = (
+				A17100000000000000000001 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+				DA7000000000000000000400 /* XCRemoteSwiftPackageReference "TPInAppReceipt" */,
+			);
+			productRefGroup = FBDC4F23F93125BBEEAE800C /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-                A77A1100000000000000000B,
-				0E8A3AD980EC179856012B7E,
+				A77A1100000000000000000B /* TataUITests */,
+				0E8A3AD980EC179856012B7E /* Tata */,
 			);
 		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7228B63E0150643C7AB55AED /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2123312CE1F20D0191D0E257 /* Assets.xcassets in Resources */,
+				9A7A00000000000000000004 /* TataTermsOfService.pdf in Resources */,
+				9A7A00000000000000000006 /* TataPrivacyPolicy.pdf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DA7000000000000000000300 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DA7000000000000000000204 /* Configuration/TataDiamonds.storekit in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		618F1122C97F2A4F1196BFB7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				74BA8936601E4C09A8FFB102 /* AccountEntry.swift in Sources */,
+				9A7A00000000000000000002 /* Agreements.swift in Sources */,
+				BB1234567890ABCD00000002 /* CommunityActions.swift in Sources */,
+				BB1234567890ABCD00000001 /* Wallet.swift in Sources */,
+				DA7000000000000000000201 /* WalletCatalog.swift in Sources */,
+				DA7000000000000000000202 /* WalletLedger.swift in Sources */,
+				DA7000000000000000000203 /* DiamondWallet.swift in Sources */,
+				14FDB48F14D026CCD0EE4490 /* PortfolioStore.swift in Sources */,
+				E4301CF58F81378230788AB7 /* Style.swift in Sources */,
+				0F368195F90C1580409A1FDD /* TataApp.swift in Sources */,
+				775500AE16721043087DDB1E /* CommunityService.swift in Sources */,
+				9ACFC7A2D5A2F8ED5167FAC9 /* Gallery.swift in Sources */,
+				5DA9B5F5FA6E50F613793D4B /* Library.swift in Sources */,
+				387B48520051C147695BD2DE /* FilmPlayback.swift in Sources */,
+				E59EF1FC5CB508FD9960EDE1 /* FilmsView.swift in Sources */,
+				C8AA00000000000000000201 /* ChatPhoto.swift in Sources */,
+				C8AA00000000000000000202 /* ChatCallScreen.swift in Sources */,
+				C8AA00000000000000000203 /* ChatCallMedia.swift in Sources */,
+				25BAD3190946F68A0DDFA006 /* Conversations.swift in Sources */,
+				098DF8056A720C79D7AC9A07 /* PortfolioViews.swift in Sources */,
+				59A13E6EF04B08FD103861AC /* Drawing.swift in Sources */,
+				DA7000000000000000000210 /* DrawingTemplate.swift in Sources */,
+				0CD20E614AF4B79C8B412174 /* DrawingWorkflow.swift in Sources */,
+				22A71927F0B38413B3EE8173 /* StudioView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A77A11000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A77A11000000000000000002 /* CommunityJourneyTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A77A11000000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0E8A3AD980EC179856012B7E /* Tata */;
+			targetProxy = A77A11000000000000000006 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		639A7CA24D39909E713B47F7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				EXCLUDED_SOURCE_FILE_NAMES = (
+					"$(inherited)",
+					"TataQA*.pdf",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Tata/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio;
+				PRODUCT_NAME = Tata;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TATA_SUPABASE_KEY = sb_publishable_JaVH5FFF8DbYJXjkds6WAQ_kq2wYYaP;
+				TATA_SUPABASE_URL = "https://yuygizkrzsbuzcctogob.supabase.co";
+			};
+			name = Release;
+		};
+		7082CC0B6FC1282FCEABD07A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphoneos*]" = (
+					"$(inherited)",
+					"TataQA*.pdf",
+				);
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Tata/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio;
+				PRODUCT_NAME = Tata;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TATA_SUPABASE_KEY = sb_publishable_JaVH5FFF8DbYJXjkds6WAQ_kq2wYYaP;
+				TATA_SUPABASE_URL = "https://yuygizkrzsbuzcctogob.supabase.co";
+			};
+			name = Debug;
+		};
+		89E1FD6268CC0F221A2BE178 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				"ONLY_ACTIVE_ARCH[sdk=iphonesimulator*]" = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A77A11000000000000000008 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Tata;
+			};
+			name = Debug;
+		};
+		A77A11000000000000000009 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.tata.studio;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Tata;
+			};
+			name = Release;
+		};
+		E6DE6C99132752C914FEF632 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		862894B703A6DEDF96A9DD6C /* Build configuration list for PBXProject "Tata" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89E1FD6268CC0F221A2BE178 /* Debug */,
+				E6DE6C99132752C914FEF632 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A77A1100000000000000000A /* Build configuration list for PBXNativeTarget "TataUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A77A11000000000000000008 /* Debug */,
+				A77A11000000000000000009 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C57128001CE614BF8549D6BB /* Build configuration list for PBXNativeTarget "Tata" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7082CC0B6FC1282FCEABD07A /* Debug */,
+				639A7CA24D39909E713B47F7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A17100000000000000000001 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 2.55.8;
+			};
+		};
+		DA7000000000000000000400 /* XCRemoteSwiftPackageReference "TPInAppReceipt" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/tikhop/TPInAppReceipt.git";
+			requirement = {
+				kind = exactVersion;
+				version = 4.0.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A17100000000000000000002 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A17100000000000000000001 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+		DA7000000000000000000401 /* TPInAppReceipt */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DA7000000000000000000400 /* XCRemoteSwiftPackageReference "TPInAppReceipt" */;
+			productName = TPInAppReceipt;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
-	rootObject = 98F54143AB4E86B28C3AFEE0;
+	rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
 }
