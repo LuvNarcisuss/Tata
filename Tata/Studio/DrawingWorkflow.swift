@@ -3,8 +3,31 @@ import SwiftUI
 struct NewCanvasView: View {
     @EnvironmentObject private var store: PortfolioStore
     @EnvironmentObject private var route: Navigation
+    @EnvironmentObject private var wallet: DiamondWallet
     @State private var format = CanvasFormat.portrait
     @State private var stock = Stock.warm
+    @State private var template: DrawingTemplate?
+    @State private var choosingTemplate = false
+    @State private var pendingTemplate: DrawingTemplate?
+    @State private var reopenPickerAfterWallet = false
+    @State private var remainingAfterUnlock: Int?
+    @State private var prompt: TemplatePrompt?
+
+    private enum TemplatePrompt: Identifiable {
+        case purchase(DrawingTemplate, UUID, WalletEnvironment, Int)
+        case shortfall(DrawingTemplate, Int)
+        case unavailable(DrawingTemplate)
+        case failure(String)
+
+        var id: String {
+            switch self {
+            case .purchase(let item, _, _, _): return "purchase-" + item.id
+            case .shortfall(let item, _): return "shortfall-" + item.id
+            case .unavailable(let item): return "unavailable-" + item.id
+            case .failure(let message): return message
+            }
+        }
+    }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -13,6 +36,27 @@ struct NewCanvasView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Start a drawing").font(.editorial(39))
                     Rule(dark: true)
+                    Button { choosingTemplate = true } label: {
+                        HStack(spacing: 14) {
+                            if let template, let preview = DrawingTemplate.previews[template.id] {
+                                Image(uiImage: preview).resizable().scaledToFit().frame(width: 62, height: 52)
+                                    .background(Color(rgb: Stock.warm.hex)).clipShape(RoundedRectangle(cornerRadius: 5))
+                            }
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Drawing templates").bold()
+                                Text(template.map { $0.title + " · " + wallet.templatePriceLabel($0) } ?? "Blank canvas")
+                                    .font(.label(14)).foregroundStyle(Paint.secondary)
+                                if let template, let remainingAfterUnlock {
+                                    Text("\(template.price) Diamonds spent · \(remainingAfterUnlock) remaining")
+                                        .font(.label(13)).foregroundStyle(Paint.blue)
+                                }
+                            }
+                            Spacer()
+                            Glyph(name: "next", size: 17).foregroundStyle(Paint.blue)
+                        }
+                        .padding(14).background(Paint.white, in: RoundedRectangle(cornerRadius: 7))
+                        .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(Paint.rule) }
+                    }.accessibilityIdentifier("studio.chooseTemplate")
                     Text("Canvas format").bold().padding(.top, 12)
                     HStack(spacing: 8) {
                         ForEach(CanvasFormat.allCases, id: \.self) { option in
@@ -69,11 +113,80 @@ struct NewCanvasView: View {
                 }.padding(20)
             }
             Pill(title: "Create canvas", icon: "plus") {
-                if store.perform({ try store.createDrawing(format: format, paper: stock) }) {
+                if store.perform({ try store.createDrawing(format: format, paper: stock, template: template, wallet: wallet) }) {
                     route.select(.studio)
                 }
             }.padding(.horizontal, 20).padding(.bottom, 12)
-        }.paperPage()
+        }
+        .paperPage()
+        .task { if wallet.environment == nil { await wallet.refresh(userInitiated: false) } }
+        .onAppear {
+            if reopenPickerAfterWallet {
+                reopenPickerAfterWallet = false
+                choosingTemplate = true
+            }
+        }
+        .sheet(isPresented: $choosingTemplate, onDismiss: presentPendingUnlock) {
+            TemplatePicker(selected: template) { option in
+                if let option, option.price > 0, !wallet.owns(option) {
+                    pendingTemplate = option
+                } else {
+                    apply(option)
+                }
+                choosingTemplate = false
+            }
+        }
+        .alert(item: $prompt) { prompt in
+            switch prompt {
+            case .purchase(let item, let owner, let environment, let balance):
+                return Alert(title: Text("Unlock \(item.title)?"),
+                             message: Text("Spend \(item.price) Diamonds once to use this template on this iPhone. Your balance will be \(balance - item.price) Diamonds."),
+                             primaryButton: .default(Text("Spend \(item.price) Diamonds")) {
+                                 do {
+                                     let remaining = try wallet.unlock(item, account: owner, confirmedIn: environment)
+                                     apply(item, remaining: remaining)
+                                 } catch {
+                                     self.prompt = .failure(error.localizedDescription)
+                                 }
+                             }, secondaryButton: .cancel { choosingTemplate = true })
+            case .shortfall(let item, let balance):
+                return walletAlert("More Diamonds needed", "\(item.title) costs \(item.price) Diamonds. Your balance is \(balance). You need \(item.price - balance) more.")
+            case .unavailable(let item):
+                return walletAlert("Balance unavailable", "\(item.title) costs \(item.price) Diamonds. Open your wallet to verify your balance.")
+            case .failure(let message):
+                return Alert(title: Text("Template unavailable"), message: Text(message),
+                             dismissButton: .default(Text("OK")) { choosingTemplate = true })
+            }
+        }
+    }
+
+    private func presentPendingUnlock() {
+        guard let item = pendingTemplate else { return }
+        pendingTemplate = nil
+        if wallet.owns(item) {
+            apply(item)
+        } else if DrawingTemplate.previews[item.id] == nil {
+            prompt = .failure("This template could not be opened.")
+        } else if let balance = wallet.balance, balance < item.price {
+            prompt = .shortfall(item, balance)
+        } else if let owner = store.service.account, let environment = wallet.environment, let balance = wallet.balance {
+            prompt = .purchase(item, owner, environment, balance)
+        } else {
+            prompt = .unavailable(item)
+        }
+    }
+
+    private func apply(_ item: DrawingTemplate?, remaining: Int? = nil) {
+        if let item, item != template { format = item.format }
+        template = item
+        remainingAfterUnlock = remaining
+    }
+
+    private func walletAlert(_ title: String, _ message: String) -> Alert {
+        Alert(title: Text(title), message: Text(message), primaryButton: .default(Text("Open wallet")) {
+            reopenPickerAfterWallet = true
+            route.open(.wallet)
+        }, secondaryButton: .cancel { choosingTemplate = true })
     }
 }
 

@@ -28,6 +28,12 @@ enum Page: Hashable {
 
 @MainActor
 final class Navigation: ObservableObject {
+    enum ModerationReceipt: String, Identifiable {
+        case reported = "Report submitted"
+        case blocked = "Artist blocked"
+        var id: Self { self }
+    }
+    @Published var moderationReceipt: ModerationReceipt?
     @Published var tab: Destination = .gallery
     @Published var path: [Page] = []
     @Published var filmID: String?
@@ -181,6 +187,9 @@ struct RootView: View {
         }
         .sheet(isPresented: $store.showingSettings) {
             SettingsPanel().environmentObject(store).presentationDragIndicator(.visible)
+        }
+        .alert(item: $route.moderationReceipt) { receipt in
+            Alert(title: Text(receipt.rawValue), dismissButton: .default(Text("OK")))
         }
         .task {
             do { try await store.refreshCommunity() }

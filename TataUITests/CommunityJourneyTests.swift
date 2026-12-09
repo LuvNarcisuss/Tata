@@ -193,6 +193,63 @@ final class CommunityJourneyTests: XCTestCase {
     }
 
     @MainActor
+    func testConversationSwipeActions() throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let older = environment["TATA_QA_OLDER_THREAD"], let newer = environment["TATA_QA_NEWER_THREAD"] else {
+            throw XCTSkip("Provide two local QA conversations in chronological order.")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        func openInbox() throws {
+            try enterGallery(app)
+            app.buttons["Inbox"].tap()
+        }
+        let row = app.buttons["inbox.thread." + older]
+        let other = app.buttons["inbox.thread." + newer]
+        func swipe(_ title: String) {
+            XCTAssertTrue(row.waitForExistence(timeout: 15))
+            row.swipeLeft()
+            let action = app.buttons[title].firstMatch
+            XCTAssertTrue(action.waitForExistence(timeout: 5))
+            action.tap()
+        }
+        try openInbox()
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
+        XCTAssertTrue(other.exists)
+        XCTAssertLessThan(other.frame.minY, row.frame.minY)
+        row.swipeLeft()
+        for label in ["Pin", "Mark as unread", "Delete"] {
+            XCTAssertTrue(app.buttons[label].firstMatch.isHittable)
+        }
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Conversation swipe actions"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        app.buttons["Pin"].firstMatch.tap()
+        XCTAssertLessThan(row.frame.minY, other.frame.minY)
+        swipe("Mark as unread")
+        app.terminate()
+        try openInbox()
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
+        XCTAssertLessThan(row.frame.minY, other.frame.minY)
+        swipe("Mark as read")
+        swipe("Mark as unread")
+        row.tap()
+        XCTAssertTrue(app.buttons["Back"].waitForExistence(timeout: 10))
+        app.buttons["Back"].tap()
+        row.swipeLeft()
+        XCTAssertTrue(app.buttons["Mark as unread"].firstMatch.isHittable)
+        app.buttons["Unpin"].firstMatch.tap()
+        XCTAssertLessThan(other.frame.minY, row.frame.minY)
+        swipe("Delete")
+        XCTAssertFalse(row.exists)
+        app.terminate()
+        try openInbox()
+        XCTAssertTrue(other.waitForExistence(timeout: 20))
+        XCTAssertFalse(row.exists)
+    }
+
+    @MainActor
     func testDirectMessagesRequireMutualFollows() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -398,6 +455,42 @@ final class CommunityJourneyTests: XCTestCase {
     }
 
     @MainActor
+    func testWithdrawOpenReport() throws {
+        guard let subject = ProcessInfo.processInfo.environment["TATA_QA_WITHDRAW_SUBJECT"] else {
+            throw XCTSkip("Provide a temporary open work report owned by the QA account.")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        func openReportHistory() throws {
+            try enterGallery(app)
+            app.buttons["Profile"].tap()
+            app.buttons["Settings"].tap()
+            app.buttons["Reported content"].tap()
+        }
+        try openReportHistory()
+
+        let withdraw = app.buttons["report.withdraw.work/" + subject]
+        XCTAssertTrue(withdraw.waitForExistence(timeout: 15))
+        withdraw.tap()
+        let confirmation = app.alerts["Withdraw this report?"]
+        confirmation.buttons["Cancel"].tap()
+        XCTAssertTrue(withdraw.exists)
+        withdraw.tap()
+        confirmation.buttons["Withdraw"].tap()
+        XCTAssertTrue(withdraw.waitForNonExistence(timeout: 20))
+        XCTAssertFalse(app.alerts.firstMatch.exists)
+        app.terminate()
+        try openReportHistory()
+        let empty = app.staticTexts["No reports yet."]
+        let otherReports = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", " · ")).firstMatch
+        let loaded = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            empty.exists || otherReports.exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [loaded], timeout: 15), .completed)
+        XCTAssertFalse(withdraw.exists)
+    }
+
+    @MainActor
     func testProfileSettingsAndInlineCollections() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -558,29 +651,24 @@ final class CommunityJourneyTests: XCTestCase {
                 }
                 XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: loaded, object: nil)], timeout: 25), .completed)
             }
-            let excerpt = try XCTUnwrap(app.buttons.matching(identifier: "discussion.excerpt")
-                .allElementsBoundByIndex.first(where: \.isHittable))
-            let label = excerpt.label
-            let separator = try XCTUnwrap(label.range(of: ", "))
-            let author = String(label[..<separator.lowerBound])
-            let body = String(label[separator.upperBound...])
-            XCTAssertFalse(author.isEmpty)
-            XCTAssertFalse(body.isEmpty)
             let image = XCTAttachment(screenshot: app.screenshot())
             image.name = name
             image.lifetime = .keepAlways
             add(image)
-            excerpt.tap()
             let post = app.buttons["Post comment"]
+            let action = try XCTUnwrap(app.buttons.matching(identifier: comments).allElementsBoundByIndex.first(where: \.isHittable))
+            action.tap()
             XCTAssertTrue(post.waitForExistence(timeout: 8))
-            XCTAssertTrue(app.staticTexts[author].firstMatch.exists)
-            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", body)).firstMatch.exists)
+            if comments == "Artwork comments" {
+                XCTAssertTrue(app.staticTexts["artwork.comments.heading"].isHittable)
+                XCTAssertFalse(app.sheets.firstMatch.exists)
+            }
             XCTAssertFalse(post.isEnabled)
             let field = app.textFields["Add a comment…"]
             field.tap()
             field.typeText("A private test draft")
             XCTAssertTrue(post.isEnabled)
-            app.buttons["Close"].tap()
+            if comments == "Comments" { app.buttons["Close"].tap() }
             XCTAssertFalse(app.alerts.firstMatch.exists)
         }
 
@@ -604,6 +692,326 @@ final class CommunityJourneyTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Digging through the record bins")).firstMatch.tap()
         try checkActions(likes: ["Like film", "Unlike film"], saves: ["Save film", "Remove saved film"],
                      comments: "Comments", name: "Shared film interactions")
+    }
+
+    @MainActor
+    func testReportArtworkCommentAndFilmReply() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let workComment = env["TATA_QA_REPORT_WORK"], let filmReply = env["TATA_QA_REPORT_REPLY"],
+              let ownParent = env["TATA_QA_REPORT_PARENT"] else {
+            throw XCTSkip("Provide temporary artwork and film comment fixtures for the signed-in QA account.")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        try enterGallery(app)
+
+        func openWork() {
+            app.buttons["Search works"].tap()
+            let search = app.textFields["Search works or artists"]
+            search.tap()
+            search.typeText("Lunch in the long grass")
+            let work = app.buttons["artwork.published-04143406-147e-481e-a1e9-da9dc0637c84"]
+            XCTAssertTrue(work.waitForExistence(timeout: 20))
+            work.tap()
+            app.buttons["Artwork comments"].tap()
+        }
+
+        func moreButton(_ id: String) -> XCUIElement { app.buttons["comment.more." + id] }
+        func reveal(_ button: XCUIElement, in scroll: XCUIElement) {
+            for _ in 0..<5 {
+                if button.exists && button.isHittable { return }
+                scroll.swipeUp()
+            }
+            XCTAssertTrue(button.isHittable)
+        }
+        func sendReport(_ id: String, title: String, in scroll: XCUIElement) {
+            let button = moreButton(id)
+            reveal(button, in: scroll)
+            XCTAssertFalse(scroll.buttons.matching(NSPredicate(format: "label IN %@", ["Report", "Report comment", "Report reply"])).firstMatch.exists)
+            button.tap()
+            let report = app.buttons["Report"]
+            XCTAssertTrue(report.waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["Block artist"].exists)
+            report.tap()
+            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 6))
+            let send = app.buttons["Send report"]
+            XCTAssertFalse(send.isEnabled)
+            let reason = app.textFields["Reason"]
+            reason.tap()
+            reason.typeText("Temporary comment report verification.")
+            XCTAssertTrue(send.isEnabled)
+            send.tap()
+            let receipt = app.alerts["Report submitted"]
+            XCTAssertTrue(receipt.waitForExistence(timeout: 15))
+            receipt.buttons["OK"].tap()
+            XCTAssertTrue(send.waitForNonExistence(timeout: 15))
+            XCTAssertFalse(button.exists)
+        }
+
+        openWork()
+        let article = app.scrollViews["artwork.detail.scroll"]
+        sendReport(workComment, title: "Report comment", in: article)
+        XCTAssertTrue(app.buttons["Artwork comments"].isHittable)
+        app.buttons["Back"].tap()
+        app.buttons["Back"].tap()
+        app.buttons["Films"].tap()
+        app.buttons["Search films"].firstMatch.tap()
+        let search = app.textFields["Search films or artists"]
+        search.tap()
+        let filmTitle = "Digging through the record bins"
+        search.typeText(filmTitle)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", filmTitle)).firstMatch.tap()
+        XCTAssertTrue(search.waitForNonExistence(timeout: 10))
+        let selectedFilm = app.staticTexts.matching(NSPredicate(format: "identifier == %@ AND label == %@", "film.title", filmTitle)).firstMatch
+        let screen = app.frame
+        let onScreen = NSPredicate { _, _ in selectedFilm.exists && screen.contains(selectedFilm.frame) }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: onScreen, object: nil)], timeout: 15), .completed)
+        let comments = try XCTUnwrap(app.buttons.matching(identifier: "Comments").allElementsBoundByIndex.first {
+            screen.contains($0.frame) && !$0.frame.isEmpty
+        })
+        comments.tap()
+        let filmDiscussion = app.scrollViews["film.comments.list"]
+        XCTAssertTrue(filmDiscussion.waitForExistence(timeout: 10))
+        sendReport(filmReply, title: "Report reply", in: filmDiscussion)
+        XCTAssertTrue(app.staticTexts["Temporary discussion parent."].exists)
+        XCTAssertFalse(moreButton(ownParent).exists)
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(comments.isHittable)
+
+        app.buttons["Profile"].tap()
+        app.buttons["Settings"].tap()
+        app.buttons["Reported content"].tap()
+        let byline = "Mira Finch (@mirafinch)"
+        for (id, original) in [(workComment, "Temporary artwork discussion check."),
+                               (filmReply, "Temporary film reply check.")] {
+            let withdraw = app.buttons["report.withdraw.comment/" + id]
+            XCTAssertTrue(withdraw.waitForExistence(timeout: 20))
+            XCTAssertTrue(withdraw.wait(for: \.isEnabled, toEqual: true, timeout: 45))
+            XCTAssertEqual(app.staticTexts["report.author.comment/" + id].label, byline)
+            XCTAssertEqual(app.staticTexts["report.text.comment/" + id].label, original)
+            XCTAssertFalse(app.staticTexts[id].exists)
+            withdraw.tap()
+            let confirmation = app.alerts["Withdraw this report?"]
+            XCTAssertTrue(confirmation.staticTexts.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
+                                                                       byline, original)).firstMatch.exists)
+            confirmation.buttons["Withdraw"].tap()
+            XCTAssertTrue(withdraw.waitForNonExistence(timeout: 15))
+        }
+        app.terminate()
+        try enterGallery(app)
+        openWork()
+        reveal(moreButton(workComment), in: article)
+    }
+
+    @MainActor
+    func testPublicationReportReceiptsAndHistory() throws {
+        guard let reason = ProcessInfo.processInfo.environment["TATA_QA_PUBLICATION_REASON"] else {
+            throw XCTSkip("Provide a unique reason after checking the QA account has no reports for these publications.")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        try enterGallery(app)
+        let workID = "published-04143406-147e-481e-a1e9-da9dc0637c84"
+        let filmID = "02a8ebc6-b9ce-5187-9a6f-c7b9624e6189"
+        let workTitle = "Lunch in the long grass"
+        let filmTitle = "Digging through the record bins"
+
+        func report(_ kind: String, from menu: XCUIElement) {
+            XCTAssertTrue(menu.waitForExistence(timeout: 15))
+            menu.tap()
+            app.buttons["Report"].tap()
+            let form = app.alerts["Report this " + kind + "?"]
+            form.textFields["Reason"].tap()
+            form.textFields["Reason"].typeText(reason)
+            form.buttons["Send report"].tap()
+            let receipt = app.alerts["Report submitted"]
+            XCTAssertTrue(receipt.waitForExistence(timeout: 20))
+            let ok = receipt.buttons["OK"]
+            XCTAssertTrue(ok.wait(for: \.isHittable, toEqual: true, timeout: 8))
+            let buttonFrame = ok.frame
+            XCTAssertTrue(app.frame.contains(buttonFrame))
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: buttonFrame.midX, dy: buttonFrame.midY)).tap()
+            XCTAssertTrue(receipt.waitForNonExistence(timeout: 5))
+        }
+
+        app.buttons["Search works"].tap()
+        let works = app.textFields["Search works or artists"]
+        works.tap()
+        works.typeText(workTitle)
+        app.buttons["artwork." + workID].tap()
+        report("work", from: app.buttons["More options"].firstMatch)
+        app.buttons["Films"].tap()
+        app.buttons["Search films"].firstMatch.tap()
+        let films = app.textFields["Search films or artists"]
+        films.tap()
+        films.typeText(filmTitle)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", filmTitle)).firstMatch.tap()
+        XCTAssertTrue(films.waitForNonExistence(timeout: 10))
+        let filmMenu = app.buttons["film.more." + filmID].firstMatch
+        XCTAssertTrue(filmMenu.wait(for: \.isHittable, toEqual: true, timeout: 10))
+        report("film", from: filmMenu)
+
+        app.buttons["Profile"].tap()
+        app.buttons["Settings"].tap()
+        app.buttons["Reported content"].tap()
+        for (id, title, author) in [("work/" + workID, workTitle, "Iris Bell (@irisbell)"),
+                                    ("film/" + filmID, filmTitle, "Ellis Reed (@ellisreed)")] {
+            let withdraw = app.buttons["report.withdraw." + id]
+            XCTAssertTrue(withdraw.waitForExistence(timeout: 12))
+            XCTAssertTrue(withdraw.wait(for: \.isEnabled, toEqual: true, timeout: 45))
+            XCTAssertEqual(app.staticTexts["report.title." + id].label, title)
+            XCTAssertEqual(app.staticTexts["report.author." + id].label, author)
+            let row = app.cells.containing(.button, identifier: "report.withdraw." + id).firstMatch
+            XCTAssertTrue(row.staticTexts["Your reason: " + reason].exists)
+            withdraw.tap()
+            let confirmation = app.alerts["Withdraw this report?"]
+            XCTAssertTrue(confirmation.staticTexts.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", title, author)).firstMatch.exists)
+            confirmation.buttons["Cancel"].tap()
+            XCTAssertTrue(withdraw.exists)
+            withdraw.tap()
+            confirmation.buttons["Withdraw"].tap()
+            XCTAssertTrue(withdraw.waitForNonExistence(timeout: 15))
+        }
+    }
+
+    @MainActor
+    func testBlockReceiptAndRestore() throws {
+        guard ProcessInfo.processInfo.environment["TATA_QA_VERIFY_JUN_BLOCK"] == "1" else {
+            throw XCTSkip("Verify that the QA account has no block or follow relationship with Jun Park before running.")
+        }
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        try enterGallery(app)
+        app.buttons["Search works"].tap()
+        let search = app.textFields["Search works or artists"]
+        search.tap()
+        search.typeText("The long way")
+        app.buttons["artwork.the-long-way"].tap()
+        app.buttons["More options"].firstMatch.tap()
+        app.buttons["Block artist"].tap()
+        app.buttons["Block artist"].tap()
+        let receipt = app.alerts["Artist blocked"]
+        XCTAssertTrue(receipt.waitForExistence(timeout: 45))
+        receipt.buttons["OK"].tap()
+        XCTAssertTrue(app.buttons["Search works"].isHittable)
+        app.buttons["Profile"].tap()
+        app.buttons["Settings"].tap()
+        app.buttons["Blocked artists"].tap()
+        let row = app.cells.containing(.staticText, identifier: "Jun Park").firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 12))
+        row.buttons["Unblock"].tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 20))
+    }
+
+    @MainActor
+    func testArtworkScrollsIntoItsDiscussion() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        try enterGallery(app)
+        app.buttons["Search works"].tap()
+        let field = app.textFields["Search works or artists"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Lunch in the long grass")
+        let result = app.buttons["artwork.published-04143406-147e-481e-a1e9-da9dc0637c84"]
+        XCTAssertTrue(result.waitForExistence(timeout: 20))
+        result.tap()
+
+        let scroll = app.scrollViews["artwork.detail.scroll"]
+        let heading = scroll.staticTexts["artwork.comments.heading"]
+        let body = scroll.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "The brim of the hat")).firstMatch
+        let reply = scroll.buttons["Reply"].firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: 10))
+        scroll.swipeUp()
+        XCTAssertTrue(body.waitForExistence(timeout: 15))
+        XCTAssertTrue(heading.isHittable && body.isHittable && reply.isHittable)
+        XCTAssertFalse(app.sheets.firstMatch.exists)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Artwork inline comments"
+        shot.lifetime = .keepAlways
+        add(shot)
+
+        scroll.swipeDown()
+        app.buttons["Artwork comments"].tap()
+        XCTAssertTrue(body.isHittable && reply.isHittable)
+        reply.tap()
+        let composer = scroll.textFields["Add a comment…"]
+        XCTAssertTrue(scroll.staticTexts["Replying to Quinn Lane"].waitForExistence(timeout: 8))
+        composer.typeText("I like the light in this photo.")
+        XCTAssertTrue(app.buttons["Post comment"].isEnabled)
+        scroll.buttons["Cancel"].tap()
+        XCTAssertFalse(scroll.staticTexts["Replying to Quinn Lane"].exists)
+        XCTAssertFalse(app.sheets.firstMatch.exists)
+        app.buttons["Back"].tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+    }
+
+    @MainActor
+    func testCompactFilmOverlay() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        try enterGallery(app)
+        app.buttons["Films"].tap()
+        app.buttons["Search films"].firstMatch.tap()
+        let search = app.textFields["Search films or artists"]
+        search.tap()
+        let name = "Halfway across the street"
+        search.typeText(name)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.tap()
+        let title = app.staticTexts.matching(NSPredicate(format: "identifier == %@ AND label == %@", "film.title", name)).firstMatch
+        let visibleTitle = NSPredicate { _, _ in title.exists && title.isHittable }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: visibleTitle, object: nil)], timeout: 15), .completed)
+        let pause = app.buttons["Pause"].firstMatch
+        XCTAssertTrue(pause.waitForExistence(timeout: 35))
+        pause.tap()
+        let progress = app.sliders["Film progress"].firstMatch
+        progress.adjust(toNormalizedSliderPosition: 0.7)
+        let caption = try XCTUnwrap(app.staticTexts.matching(identifier: "film.caption").allElementsBoundByIndex.first(where: \.isHittable))
+        let author = app.buttons["View Iris Bell's profile"].firstMatch
+        let comments = try XCTUnwrap(app.buttons.matching(identifier: "Comments").allElementsBoundByIndex.first(where: \.isHittable))
+        let more = app.buttons["film.more.175f3839-39f8-50e4-bd50-0ce0b61460fd"].firstMatch
+        XCTAssertEqual(title.label, name)
+        XCTAssertTrue(caption.isHittable && author.isHittable && comments.isHittable && more.isHittable)
+        XCTAssertLessThanOrEqual(caption.frame.maxY - author.frame.minY, 150)
+        XCTAssertLessThanOrEqual(progress.frame.midY - comments.frame.midY, 260)
+        XCTAssertLessThanOrEqual(more.frame.maxY, progress.frame.minY)
+        XCTAssertFalse(app.buttons["discussion.excerpt"].exists)
+        let layout = XCTAttachment(screenshot: app.screenshot())
+        layout.name = "Compact film overlay"
+        layout.lifetime = .keepAlways
+        add(layout)
+        let measurements = XCTAttachment(string: "Author: \(author.frame)\nTitle: \(title.frame)\nCaption: \(caption.frame)\nComments: \(comments.frame)\nMore: \(more.frame)\nProgress: \(progress.frame)")
+        measurements.name = "Film overlay frames in points"
+        measurements.lifetime = .keepAlways
+        add(measurements)
+        comments.tap()
+        XCTAssertTrue(app.buttons["Post comment"].waitForExistence(timeout: 8))
+        let thread = app.scrollViews["film.comments.list"]
+        let commentMenu = thread.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "comment.more.")).firstMatch
+        XCTAssertTrue(commentMenu.wait(for: \.isHittable, toEqual: true, timeout: 15))
+        let commenter = thread.staticTexts["Mira Finch"]
+        XCTAssertEqual(commentMenu.frame.midY, commenter.frame.midY, accuracy: 3)
+        XCTAssertGreaterThanOrEqual(commentMenu.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(commentMenu.frame.height, 44)
+        let menuCapture = XCTAttachment(screenshot: app.screenshot())
+        menuCapture.name = "Film comment actions"
+        menuCapture.lifetime = .keepAlways
+        add(menuCapture)
+        commentMenu.tap()
+        XCTAssertTrue(app.buttons["Block artist"].exists)
+        app.buttons["Report"].tap()
+        XCTAssertTrue(app.staticTexts["Report comment"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["Mira Finch"].exists)
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(commentMenu.wait(for: \.isHittable, toEqual: true, timeout: 8))
+        commentMenu.tap()
+        app.buttons["Block artist"].tap()
+        XCTAssertTrue(app.staticTexts["Block Mira Finch?"].waitForExistence(timeout: 6))
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(commentMenu.isHittable)
+        app.buttons["Close"].tap()
+        XCTAssertEqual(title.label, name)
     }
 
     @MainActor
@@ -1027,5 +1435,143 @@ extension CommunityJourneyTests {
         add(after)
         XCTAssertTrue(saved.exists && saved.isSelected)
         XCTAssertFalse(app.staticTexts["Your artwork"].exists)
+    }
+}
+
+extension CommunityJourneyTests {
+    @MainActor
+    func testTemplateGalleryAndDraftRecovery() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        try enterGallery(app)
+        app.buttons["Studio"].tap()
+        app.buttons["New canvas"].tap()
+        app.buttons["studio.chooseTemplate"].tap()
+        for (id, price) in [("orchard-pear", "Free"), ("harbor-sail", "Free"),
+                            ("tulip-pitcher", "80 Diamonds"), ("glasshouse", "160 Diamonds")] {
+            let card = app.buttons["template." + id]
+            XCTAssertTrue(card.exists)
+            XCTAssertTrue(card.value as? String == price || card.value as? String == "Unlocked")
+        }
+        let gallery = XCTAttachment(screenshot: app.screenshot())
+        gallery.name = "Drawing template gallery"
+        gallery.lifetime = .keepAlways
+        add(gallery)
+        app.buttons["template.orchard-pear"].tap()
+        app.buttons["Landscape"].tap()
+        app.buttons["Create canvas"].tap()
+        let title = app.staticTexts.matching(NSPredicate(format: "label == %@ AND identifier BEGINSWITH %@",
+                                                        "Orchard pear", "studio.drawing.")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 6))
+        let drawingID = title.identifier
+        let canvas = app.descendants(matching: .any)["Drawing canvas"].firstMatch
+        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.25)).press(forDuration: 0.1,
+            thenDragTo: canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.25)))
+        app.buttons["Save draft"].tap()
+        XCTAssertTrue(app.buttons["Draft saved"].exists)
+        let pixels = try XCTUnwrap(canvas.screenshot().image.pngData())
+        app.terminate()
+        try enterGallery(app)
+        app.buttons["Studio"].tap()
+        XCTAssertTrue(app.staticTexts[drawingID].exists)
+        XCTAssertTrue(app.staticTexts["4:3"].exists)
+        XCTAssertEqual(try XCTUnwrap(canvas.screenshot().image.pngData()), pixels)
+        app.buttons["Layers"].tap()
+        for name in ["My marks", "Pear contours", "Color study"] {
+            XCTAssertTrue(app.buttons["Hide " + name].exists)
+        }
+        app.buttons["Close"].tap()
+    }
+
+    @MainActor
+    func testIsolatedTemplateSpending() throws {
+        continueAfterFailure = false
+        try XCTSkipUnless(Bundle(for: Self.self).bundleIdentifier?.contains(".walletqa.templates.") == true,
+                          "Use a fresh, isolated template QA installation.")
+        let app = XCUIApplication()
+        try enterGallery(app)
+        app.buttons["Studio"].tap()
+        if !app.buttons["New canvas"].waitForExistence(timeout: 3) {
+            app.terminate()
+            try enterGallery(app)
+            app.buttons["Studio"].tap()
+        }
+        func choose(_ id: String) {
+            app.buttons["New canvas"].tap()
+            app.buttons["studio.chooseTemplate"].tap()
+            app.buttons["template." + id].tap()
+        }
+        choose("tulip-pitcher")
+        let shortfall = app.alerts["More Diamonds needed"]
+        XCTAssertTrue(shortfall.staticTexts["Tulip pitcher costs 80 Diamonds. Your balance is 0. You need 80 more."].waitForExistence(timeout: 6))
+        shortfall.buttons["Open wallet"].tap()
+        let balance = app.staticTexts["wallet.balance"]
+        XCTAssertEqual(balance.value as? String, "0")
+        let buy = app.buttons["wallet.buy"]
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: buy)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 30), .completed)
+        buy.tap()
+        app.alerts["Confirm purchase"].buttons["Buy"].tap()
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let sheet = system.otherElements["payment-sheet"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: 15))
+        sheet.buttons.matching(NSPredicate(format: "identifier IN %@ OR label IN %@",
+            ["purchase", "confirm", "buy"], ["Buy", "购买", "購買", "Purchase"])).firstMatch.tap()
+        let ok = NSPredicate(format: "label IN %@", ["OK", "好", "确定"])
+        let systemOK = system.alerts.buttons.matching(ok).firstMatch
+        let appOK = app.alerts.buttons.matching(ok).firstMatch
+        let receiptVisible = NSPredicate { _, _ in systemOK.exists || appOK.exists }
+        _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: receiptVisible, object: nil)], timeout: 8)
+        if systemOK.exists { systemOK.tap() } else if appOK.exists { appOK.tap() }
+        let credited = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "400"), object: balance)
+        XCTAssertEqual(XCTWaiter.wait(for: [credited], timeout: 35), .completed)
+        app.buttons["Back"].tap()
+        let tulipCard = app.buttons["template.tulip-pitcher"]
+        XCTAssertTrue(tulipCard.waitForExistence(timeout: 6))
+        tulipCard.tap()
+        let tulipOffer = app.alerts["Unlock Tulip pitcher?"]
+        XCTAssertTrue(tulipOffer.buttons["Spend 80 Diamonds"].waitForExistence(timeout: 5))
+        tulipOffer.buttons["Cancel"].tap()
+        XCTAssertTrue(tulipCard.waitForExistence(timeout: 6))
+        XCTAssertEqual(tulipCard.value as? String, "80 Diamonds")
+        tulipCard.tap()
+        tulipOffer.buttons["Spend 80 Diamonds"].tap()
+        let selection = app.buttons["studio.chooseTemplate"]
+        XCTAssertTrue(selection.waitForExistence(timeout: 6))
+        XCTAssertTrue(selection.label.contains("80 Diamonds spent · 320 remaining"))
+
+        // Leave canvas setup before creating a draft and verify the debit already exists.
+        app.buttons["Back"].tap()
+        app.buttons["Profile"].tap()
+        app.buttons["Wallet"].tap()
+        let spent = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "320"), object: balance)
+        XCTAssertEqual(XCTWaiter.wait(for: [spent], timeout: 15), .completed)
+        app.buttons["Back"].tap()
+        app.buttons["Studio"].tap()
+        choose("tulip-pitcher")
+        app.buttons["Create canvas"].tap()
+        XCTAssertTrue(app.staticTexts["Tulip pitcher"].waitForExistence(timeout: 6))
+        choose("glasshouse")
+        app.alerts["Unlock Glasshouse?"].buttons["Spend 160 Diamonds"].tap()
+        XCTAssertTrue(selection.waitForExistence(timeout: 6))
+        XCTAssertTrue(selection.label.contains("160 Diamonds spent · 160 remaining"))
+        app.buttons["Create canvas"].tap()
+        XCTAssertTrue(app.staticTexts["Glasshouse"].waitForExistence(timeout: 6))
+        app.terminate()
+        try enterGallery(app)
+        app.buttons["Studio"].tap()
+        choose("tulip-pitcher")
+        app.buttons["Create canvas"].tap()
+        XCTAssertTrue(app.staticTexts["Tulip pitcher"].exists)
+        app.buttons["Profile"].tap()
+        app.buttons["Wallet"].tap()
+        let remaining = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "160"), object: balance)
+        XCTAssertEqual(XCTWaiter.wait(for: [remaining], timeout: 20), .completed)
+        let history = app.buttons["Recent activity"]
+        for _ in 0..<5 where !history.isHittable { app.scrollViews.firstMatch.swipeUp() }
+        history.tap()
+        for title in ["Tulip pitcher", "Glasshouse", "Diamonds added"] {
+            XCTAssertTrue(app.staticTexts[title].exists)
+        }
     }
 }

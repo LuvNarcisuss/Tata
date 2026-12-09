@@ -7,6 +7,7 @@ struct FilmsView: View {
     @Environment(\.scenePhase) private var phase
     @StateObject private var playback = FilmPlayback()
     @State private var comments: Film?
+    @State private var blockedFromComments = false
     @State private var picker = false
     @State private var importing = false
     @State private var searching = false
@@ -110,7 +111,7 @@ struct FilmsView: View {
         .onChange(of: searching) { _, _ in syncSuspension() }
         .task(id: phase == .active ? route.filmID : nil) {
             if phase == .active, let film = selected, film.filename == nil {
-                await store.refreshInteractions(for: film.id)
+                try? await store.refreshInteractions(for: film.id)
             }
         }
         .onAppear {
@@ -135,8 +136,20 @@ struct FilmsView: View {
             .presentationBackground(Paint.paper)
             .presentationDragIndicator(.visible)
         }
-        .sheet(item: $comments) { film in
-            CommentsView(itemID: film.id, privateFilm: film.filename != nil).preferredColorScheme(.light).presentationDetents([.fraction(0.62), .large])
+        .sheet(item: $comments, onDismiss: {
+            if blockedFromComments {
+                blockedFromComments = false
+                route.moderationReceipt = .blocked
+            }
+        }) { film in
+            CommentsView(itemID: film.id, privateFilm: film.filename != nil, onBlocked: {
+                if comments != nil && route.tab == .films {
+                    blockedFromComments = true
+                    comments = nil
+                } else {
+                    route.moderationReceipt = .blocked
+                }
+            }).preferredColorScheme(.light).presentationDetents([.fraction(0.62), .large])
                 .presentationBackground(Paint.paper).presentationDragIndicator(.visible)
         }
         .sheet(item: $publishingFilm) { film in
@@ -211,7 +224,7 @@ struct FilmsView: View {
                 Rectangle().fill(.white.opacity(0.7)).frame(height: 1)
                 Spacer()
                 HStack(alignment: .bottom, spacing: 6) {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Button {
                             route.open(.artist(film.author))
                         } label: {
@@ -220,12 +233,15 @@ struct FilmsView: View {
                                 Text(artist.name).bold()
                             }.frame(minHeight: 44).contentShape(Rectangle())
                         }.accessibilityLabel("View " + artist.name + "'s profile")
-                        Text(film.title).font(.editorial(53)).lineLimit(3).minimumScaleFactor(0.7)
+                        Text(film.title).font(.editorial(24)).lineLimit(2)
                             .accessibilityIdentifier("film.title")
-                        Text(film.caption).font(.label(14))
+                        if !film.caption.isEmpty {
+                            Text(film.caption).font(.label(13)).lineLimit(3)
+                                .accessibilityIdentifier("film.caption")
+                        }
                     }
-                    Spacer(minLength: 0)
-                    VStack(spacing: 13) {
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(spacing: 8) {
                         ReactionButton(icon: liked ? "heart-filled" : "heart", count: likes,
                                        label: liked ? "Unlike film" : "Like film", onFilm: true) { store.toggle(film.id, saved: false) }
                             .accessibilityAddTraits(liked ? .isSelected : [])
@@ -244,13 +260,9 @@ struct FilmsView: View {
                             Button("Publish") { publishingFilm = film }.font(.label(12))
                         } else {
                             CommunityMenu(kind: "film", subject: film.id, author: film.author)
+                                .accessibilityIdentifier("film.more." + film.id)
                         }
-                    }.padding(.bottom, 12)
-                }
-                if film.filename == nil, let latest = discussion.last(where: { $0.parentID == nil }) {
-                    DiscussionExcerpt(comment: latest, artist: store.artist(latest.author)) { comments = film }
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(Paint.film.opacity(0.82), in: RoundedRectangle(cornerRadius: 8))
+                    }
                 }
                 if playable {
                     HStack {
@@ -490,111 +502,165 @@ private struct FilmSearchView: View {
     }
 }
 
-struct DiscussionExcerpt: View {
-    let comment: CommunityComment
-    let artist: Artist
-    let open: () -> Void
-
-    var body: some View {
-        Button(action: open) {
-            HStack(alignment: .top, spacing: 9) {
-                Portrait(artist: artist, size: 26)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(artist.name).font(.label(13)).fontWeight(.semibold)
-                    Text(comment.text).font(.label(14)).lineLimit(2)
-                }
-            }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(artist.name + ", " + comment.text)
-        .accessibilityHint("Opens the discussion")
-        .accessibilityIdentifier("discussion.excerpt")
-    }
-}
-
 struct CommentsView: View {
+    enum Placement {
+        case sheet
+        case artwork(scrollToComposer: () -> Void)
+    }
+
     let itemID: String
     var privateFilm = false
+    var placement: Placement = .sheet
+    var onBlocked: (() -> Void)?
+    @FocusState private var composing: Bool
     @EnvironmentObject private var store: PortfolioStore
     @State private var text = ""
     @State private var submitting = false
     @State private var commentID = UUID()
+    @State private var postedCommentID: UUID?
     @State private var replying: CommunityComment?
+    @State private var reportTarget: CommunityComment?
+    @State private var reportSent = false
+    @State private var showingReportReceipt = false
     private var localOnly: Bool { privateFilm || !store.service.available }
     private var comments: [CommunityComment] { store.comments(for: itemID, localOnly: localOnly) }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SheetTitle(title: "Comments")
-            ScrollViewReader { reader in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 16) {
-                        ForEach(comments) { comment in
-                            HStack(alignment: .top, spacing: 12) {
-                                Portrait(artist: store.artist(comment.author), size: 37)
-                                VStack(alignment: .leading, spacing: 9) {
-                                    HStack {
-                                        Text(store.artist(comment.author).name).bold()
-                                        Spacer()
-                                        if comment.local {
-                                            Text("ON THIS IPHONE").font(.meta(9)).foregroundStyle(Paint.secondary)
-                                        }
-                                    }
-                                    if let parent = comment.parentID.flatMap({ id in comments.first { $0.id == id } }) {
-                                        Text("Reply to " + store.artist(parent.author).name).font(.meta()).foregroundStyle(Paint.secondary)
-                                    }
-                                    Text(comment.text)
-                                    HStack {
-                                        if let date = comment.createdAt { Text(date, style: .relative).font(.meta()) }
-                                        Button("Reply") { replying = comment }.font(.label(12))
-                                        Spacer()
-                                        if !localOnly { CommunityMenu(kind: "comment", subject: comment.id.uuidString, author: comment.author) }
-                                    }
-                                    Rule().padding(.top, 10)
-                                }
-                            }.id(comment.id)
+        discussion.sheet(item: $reportTarget, onDismiss: {
+            if reportSent {
+                reportSent = false
+                showingReportReceipt = true
+            }
+        }) { comment in
+            CommentReportForm(comment: comment) {
+                if replying?.id == comment.id { replying = nil }
+                reportSent = true
+                reportTarget = nil
+            }
+            .presentationDetents([.medium, .large])
+            .presentationBackground(Paint.paper)
+        }
+        .alert(Navigation.ModerationReceipt.reported.rawValue, isPresented: $showingReportReceipt) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+
+    @ViewBuilder
+    private var discussion: some View {
+        switch placement {
+        case .artwork:
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Comments").font(.editorial(27)).accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("artwork.comments.heading")
+                composer
+                commentList
+            }
+        case .sheet:
+            VStack(alignment: .leading, spacing: 12) {
+                SheetTitle(title: "Comments")
+                ScrollViewReader { reader in
+                    ScrollView { commentList }
+                        .accessibilityIdentifier("film.comments.list")
+                        .scrollDismissesKeyboard(.interactively)
+                        .refreshable { await reload() }
+                        .onChange(of: postedCommentID) { _, id in
+                            if let id { reader.scrollTo(id, anchor: .bottom) }
                         }
-                        if comments.isEmpty { EmptyNote(title: "No comments yet.") }
-                    }
-                }.scrollDismissesKeyboard(.interactively)
-                    .refreshable { await reload() }
-                    .onChange(of: comments.count) { _, _ in
-                        if let last = comments.last { reader.scrollTo(last.id, anchor: .bottom) }
-                    }
-            }
-            if let replying {
-                HStack {
-                    Text("Replying to " + store.artist(replying.author).name).font(.label(13))
-                    Spacer()
-                    Button("Cancel") { self.replying = nil }
                 }
+                composer
+            }.padding(20).padding(.top, 4).foregroundStyle(Paint.ink)
+                .task(id: itemID) { await reload() }
+        }
+    }
+
+    private var commentList: some View {
+        LazyVStack(alignment: .leading, spacing: 16) {
+            ForEach(comments) { comment in
+                HStack(alignment: .top, spacing: 12) {
+                    Portrait(artist: store.artist(comment.author), size: 37)
+                    VStack(alignment: .leading, spacing: 9) {
+                        HStack {
+                            Text(store.artist(comment.author).name).bold()
+                            Spacer()
+                            if comment.local {
+                                Text("ON THIS IPHONE").font(.meta(9)).foregroundStyle(Paint.secondary)
+                            }
+                            if case .sheet = placement { commentActions(for: comment) }
+                        }
+                        if let parent = comment.parentID.flatMap({ id in comments.first { $0.id == id } }) {
+                            Text("Reply to " + store.artist(parent.author).name).font(.meta()).foregroundStyle(Paint.secondary)
+                        }
+                        Text(comment.text)
+                        HStack {
+                            if let date = comment.createdAt { Text(date, style: .relative).font(.meta()) }
+                            if case .artwork = placement {
+                                Spacer(minLength: 4)
+                                commentActions(for: comment)
+                            }
+                        }
+                        Rule().padding(.top, 10)
+                    }
+                }.id(comment.id)
             }
+            if comments.isEmpty { EmptyNote(title: "No comments yet.") }
+        }
+    }
+
+    @ViewBuilder
+    private func commentActions(for comment: CommunityComment) -> some View {
+        Button {
+            replying = comment
+            if case let .artwork(scrollToComposer) = placement {
+                scrollToComposer()
+                composing = true
+            }
+        } label: {
+            Text("Reply").font(.label(12))
+                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }
+        if !localOnly && !comment.local {
+            CommunityMenu(kind: "comment", subject: comment.id.uuidString, author: comment.author, onReport: {
+                composing = false
+                reportTarget = comment
+            }, onBlocked: onBlocked)
+            .tint(Paint.ink)
+            .accessibilityIdentifier("comment.more." + comment.id.uuidString.lowercased())
+        }
+    }
+
+    @ViewBuilder
+    private var composer: some View {
+        if let replying {
             HStack {
-                TextField(localOnly ? "Add a local comment…" : "Add a comment…", text: $text, axis: .vertical).lineLimit(1...3).inputBox()
-                    .onChange(of: text) { _, _ in commentID = UUID() }
-                    .onChange(of: replying?.id) { _, _ in commentID = UUID() }
-                IconButton(icon: "send", label: localOnly ? "Save local comment" : "Post comment", circle: false, color: .white, fill: Paint.blue) {
-                    let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !message.isEmpty else { return }
-                    guard !submitting else { return }
-                    submitting = true
-                    let row = CommunityComment(id: commentID, itemID: itemID, author: store.library.profile.id, text: message, createdAt: Date(), parentID: replying?.id, local: localOnly)
-                    Task {
-                        defer { submitting = false }
-                        do {
-                            try await store.addComment(row)
-                            if text.trimmingCharacters(in: .whitespacesAndNewlines) == message { text = "" }
-                            replying = nil
-                            commentID = UUID()
-                        } catch is CancellationError {} catch { Alerts.show(error.localizedDescription) }
-                    }
-                }
-                .disabled(submitting || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Text("Replying to " + store.artist(replying.author).name).font(.label(13))
+                Spacer()
+                Button("Cancel") { self.replying = nil }
             }
-        }.padding(20).padding(.top, 4).foregroundStyle(Paint.ink)
-            .task(id: itemID) { await reload() }
+        }
+        HStack {
+            TextField(localOnly ? "Add a local comment…" : "Add a comment…", text: $text, axis: .vertical).lineLimit(1...3).focused($composing).inputBox()
+                .onChange(of: text) { _, _ in commentID = UUID() }
+                .onChange(of: replying?.id) { _, _ in commentID = UUID() }
+            IconButton(icon: "send", label: localOnly ? "Save local comment" : "Post comment", circle: false, color: .white, fill: Paint.blue) {
+                let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !message.isEmpty else { return }
+                guard !submitting else { return }
+                submitting = true
+                let row = CommunityComment(id: commentID, itemID: itemID, author: store.library.profile.id, text: message, createdAt: Date(), parentID: replying?.id, local: localOnly)
+                Task {
+                    defer { submitting = false }
+                    do {
+                        try await store.addComment(row)
+                        if case .sheet = placement { postedCommentID = row.id }
+                        guard commentID == row.id else { return }
+                        text = ""
+                        replying = nil
+                        commentID = UUID()
+                    } catch is CancellationError {} catch { Alerts.show(error.localizedDescription) }
+                }
+            }
+            .disabled(submitting || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
     }
 
     private func reload() async {
@@ -602,6 +668,46 @@ struct CommentsView: View {
         do { try await store.refreshComments(for: itemID) }
         catch { if !Task.isCancelled { Alerts.show(error.localizedDescription) } }
     }
+}
+
+private struct CommentReportForm: View {
+    let comment: CommunityComment
+    let submitted: () -> Void
+    @EnvironmentObject private var store: PortfolioStore
+    @State private var reason = ""
+    @State private var sending = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                SheetTitle(title: comment.parentID == nil ? "Report comment" : "Report reply")
+                Text(store.artist(comment.author).name).bold()
+                Text(comment.text).lineLimit(3).foregroundStyle(Paint.secondary)
+                TextField("Reason", text: $reason, axis: .vertical)
+                    .lineLimit(1...4).inputBox()
+                    .onChange(of: reason) { _, value in
+                        if value.count > 500 { reason = String(value.prefix(500)) }
+                    }
+                Pill(title: sending ? "Sending…" : "Send report", enabled: !sending && !trimmedReason.isEmpty) {
+                    let message = trimmedReason
+                    guard !sending, !message.isEmpty else { return }
+                    sending = true
+                    Task {
+                        defer { sending = false }
+                        do {
+                            try await store.report(kind: "comment", subject: comment.id.uuidString, reason: message)
+                            submitted()
+                        } catch is CancellationError {} catch { Alerts.show(error.localizedDescription) }
+                    }
+                }
+            }.padding(20)
+        }
+        .foregroundStyle(Paint.ink)
+        .disabled(sending)
+        .interactiveDismissDisabled(sending)
+    }
+
+    private var trimmedReason: String { reason.trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 
 

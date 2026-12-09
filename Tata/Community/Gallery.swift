@@ -223,7 +223,6 @@ struct ArtworkView: View {
     private var discussion: [CommunityComment] { store.comments(for: work.id) }
 
     @State private var fullImage: Data?
-    @State private var showingComments = false
     @Environment(\.scenePhase) private var phase
 
     private var shareImage: Image {
@@ -232,77 +231,80 @@ struct ArtworkView: View {
     }
 
     var body: some View {
-        VStack(spacing: 10) {
-            PageHeader(
-                title: work.receipt != nil && work.artist == store.library.profile.id ? "Your artwork" : "Artwork",
-                trailingIcon: listed ? (saved ? "saved" : "bookmark") : nil,
-                trailingLabel: saved ? "Remove from Saved" : "Save artwork"
-            ) { store.toggle(work.id, saved: true) }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    ArtImage(asset: work.image, data: fullImage ?? work.preview, fit: work.sourceDrawing != nil || work.remoteImage != nil)
-                        .aspectRatio(1, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 6))
-                    Text(work.title).font(.editorial(50))
-                    Text(work.medium.uppercased() + " ON PAPER").font(.meta()).foregroundStyle(Paint.secondary)
-                    HStack {
-                        Button { route.open(.artist(artist.id)) } label: {
-                            HStack {
-                                Portrait(artist: artist)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(artist.name).bold()
-                                    Text("@" + artist.handle).font(.label(12)).foregroundStyle(Paint.secondary)
+        ScrollViewReader { reader in
+            let scrollToComments = { withAnimation { reader.scrollTo(work.id, anchor: .top) } }
+            VStack(spacing: 10) {
+                PageHeader(
+                    title: work.receipt != nil && work.artist == store.library.profile.id ? "Your artwork" : "Artwork",
+                    trailingIcon: listed ? (saved ? "saved" : "bookmark") : nil,
+                    trailingLabel: saved ? "Remove from Saved" : "Save artwork"
+                ) { store.toggle(work.id, saved: true) }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ArtImage(asset: work.image, data: fullImage ?? work.preview, fit: work.sourceDrawing != nil || work.remoteImage != nil)
+                            .aspectRatio(1, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 6))
+                        Text(work.title).font(.editorial(50))
+                        Text(work.medium.uppercased() + " ON PAPER").font(.meta()).foregroundStyle(Paint.secondary)
+                        HStack {
+                            Button { route.open(.artist(artist.id)) } label: {
+                                HStack {
+                                    Portrait(artist: artist)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(artist.name).bold()
+                                        Text("@" + artist.handle).font(.label(12)).foregroundStyle(Paint.secondary)
+                                    }
                                 }
                             }
-                        }
-                        Spacer()
-                        if listed { CommunityMenu(kind: "work", subject: work.id, author: artist.id) }
-                        if store.canSend(to: artist.id) {
-                            IconButton(icon: "comment", label: "Message " + artist.name) {
-                                route.open(.chat(artist.id))
+                            Spacer()
+                            if listed { CommunityMenu(kind: "work", subject: work.id, author: artist.id) }
+                            if store.canSend(to: artist.id) {
+                                IconButton(icon: "comment", label: "Message " + artist.name) {
+                                    route.open(.chat(artist.id))
+                                }
                             }
+                        }.padding(.vertical, 9)
+                        if work.receipt != nil && work.artist == store.library.profile.id {
+                            Label("Published to the community", systemImage: "checkmark").font(.label(13)).foregroundStyle(Paint.blue)
                         }
-                    }.padding(.vertical, 9)
-                    if work.receipt != nil && work.artist == store.library.profile.id {
-                        Label("Published to the community", systemImage: "checkmark").font(.label(13)).foregroundStyle(Paint.blue)
-                    }
+                        Rule()
+                        Text(work.caption).font(.label(15)).lineSpacing(5).padding(.vertical, 6)
+                        if listed {
+                            Rule()
+                            CommentsView(itemID: work.id, placement: .artwork(scrollToComposer: scrollToComments))
+                                .id(work.id)
+                        }
+                    }.padding(.horizontal, 20).padding(.bottom, 12)
+                }
+                .accessibilityIdentifier("artwork.detail.scroll")
+                .scrollDismissesKeyboard(.interactively)
+                .refreshable { await refreshDiscussion() }
+                VStack(spacing: 8) {
                     Rule()
-                    Text(work.caption).font(.label(15)).lineSpacing(5).padding(.vertical, 6)
-                }.padding(.horizontal, 20)
-            }
-            VStack(spacing: 8) {
-                Rule()
-                if listed, let latest = discussion.last(where: { $0.parentID == nil }) {
-                    DiscussionExcerpt(comment: latest, artist: store.artist(latest.author)) { showingComments = true }
-                }
-                HStack(spacing: 12) {
-                    if listed {
-                        ReactionButton(icon: liked ? "heart-filled" : "heart", count: store.reactions[work.id]?.likes,
-                                       label: liked ? "Unlike artwork" : "Like artwork") {
-                            store.toggle(work.id, saved: false)
+                    HStack(spacing: 12) {
+                        if listed {
+                            ReactionButton(icon: liked ? "heart-filled" : "heart", count: store.reactions[work.id]?.likes,
+                                           label: liked ? "Unlike artwork" : "Like artwork") {
+                                store.toggle(work.id, saved: false)
+                            }
+                            .accessibilityAddTraits(liked ? .isSelected : [])
+                            .disabled(store.savingReactions.contains(work.id))
+                            ReactionButton(icon: "comment", count: discussion.count, label: "Artwork comments", action: scrollToComments)
+                            ReactionButton(icon: saved ? "saved" : "bookmark", count: store.reactions[work.id]?.saves,
+                                           label: saved ? "Unsave artwork" : "Bookmark artwork") {
+                                store.toggle(work.id, saved: true)
+                            }
+                            .accessibilityAddTraits(saved ? .isSelected : [])
+                            .disabled(store.savingReactions.contains(work.id))
                         }
-                        .accessibilityAddTraits(liked ? .isSelected : [])
-                        .disabled(store.savingReactions.contains(work.id))
-                        ReactionButton(icon: "comment", count: discussion.count, label: "Artwork comments") { showingComments = true }
-                        ReactionButton(icon: saved ? "saved" : "bookmark", count: store.reactions[work.id]?.saves,
-                                       label: saved ? "Unsave artwork" : "Bookmark artwork") {
-                            store.toggle(work.id, saved: true)
-                        }
-                        .accessibilityAddTraits(saved ? .isSelected : [])
-                        .disabled(store.savingReactions.contains(work.id))
+                        Spacer(minLength: 0)
+                        shareButton
                     }
-                    Spacer(minLength: 0)
-                    shareButton
-                }
-            }.padding(.horizontal, 20).padding(.bottom, 6)
+                }.padding(.horizontal, 20).padding(.bottom, 6)
+            }
         }.paperPage()
             .task(id: work.artist) { try? await store.refreshMessageRelationship(with: work.artist) }
-            .sheet(isPresented: $showingComments) {
-                CommentsView(itemID: work.id).preferredColorScheme(.light)
-                    .presentationDetents([.fraction(0.62), .large])
-                    .presentationBackground(Paint.paper).presentationDragIndicator(.visible)
-            }
             .task(id: listed && phase == .active ? work.id : nil) {
-                if listed && phase == .active { await store.refreshInteractions(for: work.id) }
+                if phase == .active { await refreshDiscussion() }
             }
             .task(id: work.id) {
                 guard let path = work.remoteImage else { return }
@@ -310,6 +312,12 @@ struct ArtworkView: View {
                 catch is CancellationError {}
                 catch { if !Task.isCancelled { Alerts.show(error.localizedDescription) } }
             }
+    }
+
+    private func refreshDiscussion() async {
+        guard listed else { return }
+        do { try await store.refreshInteractions(for: work.id) }
+        catch { if !Task.isCancelled { Alerts.show(error.localizedDescription) } }
     }
 
     private var shareButton: some View {

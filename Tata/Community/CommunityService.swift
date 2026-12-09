@@ -123,7 +123,11 @@ struct CommunityService {
                          body: Data? = nil, prefer: String? = nil, key: UUID? = nil) async throws -> Data {
         let target = Self.url.appendingPathComponent(path)
         var components = URLComponents(url: target, resolvingAgainstBaseURL: false)!
-        if !query.isEmpty { components.queryItems = query }
+        if !query.isEmpty {
+            components.queryItems = query
+            // PostgREST reads an unescaped plus in a query value as a space.
+            components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        }
         var request = URLRequest(url: components.url!)
         request.timeoutInterval = 25
         request.setValue(Self.key, forHTTPHeaderField: "apikey")

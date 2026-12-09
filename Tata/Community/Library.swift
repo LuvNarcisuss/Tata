@@ -71,6 +71,17 @@ struct MessageDraft: Codable, Equatable {
     var attachment: Artwork?
 }
 
+struct InboxPreference: Codable, Equatable {
+    var isPinned = false
+    var isMarkedUnread = false
+    var hiddenThrough: Date?
+
+    func includes(latest: Date?) -> Bool {
+        guard let hiddenThrough else { return true }
+        return (latest ?? .distantPast) > hiddenThrough
+    }
+}
+
 struct ChatEntry: Identifiable, Codable {
     enum State: String, Codable { case archive, unsent, accepted, delivered }
     var id = UUID()
@@ -152,6 +163,7 @@ struct Library: Codable {
     var cachedWorks: [Artwork]?
     var sharedFilms: [Film]?
     var messages = ChatEntry.archive
+    var inboxPreferences: [String: InboxPreference]?
     var published: [Artwork] = []
     var films: [Film] = [.coast]
     var comments = [

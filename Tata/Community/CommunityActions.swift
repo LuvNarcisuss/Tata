@@ -7,8 +7,38 @@ struct FollowEdge: Decodable, Equatable {
 }
 
 struct ContentReport: Decodable, Identifiable {
+    struct CommentSnapshot: Decodable {
+        let text, authorName, authorHandle: String
+        let isReply: Bool
+        var byline: String { authorName + " (@" + authorHandle + ")" }
+        var excerpt: String { text.count > 160 ? String(text.prefix(160)) + "…" : text }
+    }
+    struct PublicationSnapshot: Decodable {
+        let title, authorName, authorHandle: String
+        var byline: String { authorName + " (@" + authorHandle + ")" }
+    }
     let kind, subject, reason, status: String
     let created_at: String
+    let comment_snapshot: CommentSnapshot?
+    let publication_snapshot: PublicationSnapshot?
+    var isPublication: Bool { kind == "work" || kind == "film" }
+    var publication: PublicationSnapshot? {
+        if let publication_snapshot { return publication_snapshot }
+        let title: String
+        let authorID: String
+        if kind == "work", let work = Artwork.collection.first(where: { $0.id == subject }) {
+            title = work.title
+            authorID = work.artist
+        } else if kind == "film", subject == Film.coast.id {
+            title = Film.coast.title
+            authorID = Film.coast.author
+        } else { return nil }
+        guard let author = ([Artist.owner] + Artist.contacts).first(where: { $0.id == authorID }) else { return nil }
+        return PublicationSnapshot(title: title, authorName: author.name, authorHandle: author.handle)
+    }
+    var unavailablePublication: String {
+        kind == "work" ? "The original artwork is unavailable." : "The original film is unavailable."
+    }
     var id: String { kind + "/" + subject }
     var date: Date? {
         (try? Date(created_at, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
@@ -90,7 +120,7 @@ extension CommunityService {
     }
 
     func reportHistory() async throws -> [ContentReport] {
-        try await list("tata_reports", columns: "kind,subject,reason,status,created_at",
+        try await list("tata_reports", columns: "kind,subject,reason,status,created_at,comment_snapshot,publication_snapshot",
                        order: "created_at.desc,kind.asc,subject.asc")
     }
 
@@ -120,9 +150,18 @@ extension CommunityService {
     }
 
     func report(kind: String, subject: String, reason: String) async throws {
+        guard let owner = account?.uuidString.lowercased() else { throw Notice("Sign in to report content.") }
+        let subject = subject.lowercased()
         _ = try await request("rest/v1/tata_reports", method: "POST",
-                              body: JSONEncoder().encode(["kind":kind, "subject":subject.lowercased(), "reason":reason]),
+                              body: JSONEncoder().encode(["kind":kind, "subject":subject, "reason":reason]),
                               prefer: "resolution=ignore-duplicates")
+        struct ReportStatus: Decodable { let status: String }
+        let rows: [ReportStatus] = try await read("tata_reports", [
+            .init(name: "select", value: "status"), .init(name: "owner", value: "eq." + owner),
+            .init(name: "kind", value: "eq." + kind), .init(name: "subject", value: "eq." + subject)
+        ])
+        guard let record = rows.first else { throw Notice("Your report could not be confirmed. Try again.") }
+        guard record.status == "open" else { throw Notice("This report has already been reviewed.") }
     }
 
     @MainActor
@@ -200,7 +239,7 @@ extension PortfolioStore {
     }
 
     func setRelationship(_ target: String, blocking: Bool, enabled: Bool) async throws {
-        guard socialWrites.insert(target).inserted else { return }
+        guard socialWrites.insert(target).inserted else { throw Notice("An update for this artist is already in progress.") }
         defer { socialWrites.remove(target) }
         let displayName = artist(target).name
         try await service.relationship(target, blocking: blocking, enabled: enabled)
@@ -220,8 +259,14 @@ extension PortfolioStore {
             follows.removeAll { $0.owner == owner && $0.target == target }
             if enabled { follows.append(FollowEdge(owner: owner, target: target)) }
         }
-        try await refreshSocial()
-        if blocking { try await refreshCommunity() }
+        if blocking {
+            do { try await refreshCommunity(afterPublication: true) }
+            catch is CancellationError { throw CancellationError() }
+            catch {
+                throw Notice(enabled ? "Artist blocked. Community content could not be refreshed."
+                                     : "Artist unblocked. Community content could not be refreshed.")
+            }
+        } else { try await refreshSocial() }
     }
 
     func report(kind: String, subject: String, reason: String) async throws {
@@ -234,7 +279,7 @@ extension PortfolioStore {
 
     func readThread(_ thread: String, message: String) async throws {
         try await service.acknowledge(thread, message: message)
-        unread = try await service.unreadCounts()
+        try await refreshUnreadCounts()
     }
 }
 
@@ -256,18 +301,44 @@ struct ReportedContentView: View {
                 if rows.isEmpty { Text("No reports yet.") }
                 List(rows) { report in
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(report.kind.capitalized + " · " + report.status.capitalized).bold()
-                        Text(report.subject).font(.caption).foregroundStyle(.secondary)
-                            .lineLimit(1).truncationMode(.middle)
-                        Text(report.reason)
+                        Text((report.comment_snapshot?.isReply == true ? "Reply" : report.kind.capitalized)
+                             + " · " + report.status.capitalized).bold()
+                        if report.kind == "comment" {
+                            if let comment = report.comment_snapshot {
+                                Text(verbatim: comment.byline).font(.subheadline.weight(.semibold))
+                                    .accessibilityIdentifier("report.author." + report.id)
+                                Text(verbatim: comment.text)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityIdentifier("report.text." + report.id)
+                            } else {
+                                Text("The original comment is unavailable.").foregroundStyle(.secondary)
+                            }
+                            Text("Your reason: " + report.reason).font(.subheadline).foregroundStyle(.secondary)
+                        } else if report.isPublication {
+                            if let publication = report.publication {
+                                Text(verbatim: publication.title).font(.headline)
+                                    .accessibilityIdentifier("report.title." + report.id)
+                                Text(verbatim: publication.byline).font(.subheadline)
+                                    .accessibilityIdentifier("report.author." + report.id)
+                            } else {
+                                Text(report.unavailablePublication).foregroundStyle(.secondary)
+                            }
+                            Text("Your reason: " + report.reason).font(.subheadline).foregroundStyle(.secondary)
+                        } else {
+                            Text(report.subject).font(.caption).foregroundStyle(.secondary)
+                                .lineLimit(1).truncationMode(.middle)
+                            Text(report.reason)
+                        }
                         if let date = report.date { Text(date, style: .date).foregroundStyle(.secondary) }
                         if report.status == "open" {
                             Button("Withdraw report", role: .destructive) {
                                 selection = report
                                 confirming = true
                             }
+                            .buttonStyle(.borderless)
+                            .accessibilityIdentifier("report.withdraw." + report.id)
                         }
-                    }
+                    }.accessibilityElement(children: .contain)
                 }.listStyle(.plain)
             } else {
                 ProgressView("Loading reports")
@@ -284,13 +355,30 @@ struct ReportedContentView: View {
                         defer { withdrawing = false }
                         do {
                             try await store.service.withdraw(report)
-                            rows?.removeAll { $0.id == report.id }
-                            try await store.refreshSocial()
-                            try await store.refreshCommunity(afterPublication: true)
                         } catch {
                             Alerts.show(error.localizedDescription)
                             await load()
+                            return
                         }
+                        rows?.removeAll { $0.id == report.id && $0.created_at == report.created_at }
+                        do {
+                            try await store.refreshSocial()
+                            try await store.refreshCommunity(afterPublication: true)
+                        } catch is CancellationError {
+                            return
+                        } catch {
+                            Alerts.show("Your report was withdrawn. Community content could not be refreshed.")
+                        }
+                    }
+                }
+            } message: {
+                if let comment = selection?.comment_snapshot {
+                    Text(verbatim: comment.byline + "\n\n“" + comment.excerpt + "”")
+                } else if let report = selection, report.isPublication {
+                    if let publication = report.publication {
+                        Text(verbatim: publication.title + "\n" + publication.byline)
+                    } else {
+                        Text(verbatim: report.unavailablePublication + "\n" + report.reason)
                     }
                 }
             }
@@ -307,37 +395,55 @@ struct CommunityMenu: View {
     let kind: String
     let subject: String
     let author: String
+    var onReport: (() -> Void)?
+    var onBlocked: (() -> Void)?
     @EnvironmentObject private var store: PortfolioStore
+    @EnvironmentObject private var route: Navigation
     @State private var reporting = false
     @State private var blocking = false
     @State private var reason = ""
+    @State private var submitting = false
+    private var buttonSize: CGFloat { kind == "comment" ? 48 : 44 }
     var body: some View {
         if author != store.library.profile.id {
             Menu {
-                Button("Report", role: .destructive) { reporting = true }
+                Button("Report", role: .destructive) {
+                    if let onReport { onReport() } else { reporting = true }
+                }
                 Button("Block artist", role: .destructive) { blocking = true }
+                    .disabled(store.socialWrites.contains(author))
             } label: {
-                Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
+                Image(systemName: "ellipsis.circle").frame(width: buttonSize, height: buttonSize).contentShape(Rectangle())
             }
             .accessibilityLabel("More options")
+            .disabled(submitting)
             .alert("Report this " + kind + "?", isPresented: $reporting) {
                 TextField("Reason", text: $reason)
                 Button("Cancel", role: .cancel) {}
                 Button("Send report") {
                     let message = reason.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !submitting, !message.isEmpty else { return }
+                    submitting = true
                     Task {
+                        defer { submitting = false }
                         do {
                             try await store.report(kind: kind, subject: subject, reason: String(message.prefix(500)))
                             reason = ""
-                        } catch { Alerts.show(error.localizedDescription) }
+                            route.moderationReceipt = .reported
+                        } catch is CancellationError {} catch { Alerts.show(error.localizedDescription) }
                     }
                 }.disabled(reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            .confirmationDialog("Block this artist?", isPresented: $blocking, titleVisibility: .visible) {
+            .alert(kind == "comment" ? "Block " + store.artist(author).name + "?" : "Block this artist?",
+                   isPresented: $blocking) {
+                Button("Cancel", role: .cancel) {}
                 Button("Block artist", role: .destructive) {
                     Task {
-                        do { try await store.setRelationship(author, blocking: true, enabled: true) }
-                        catch { Alerts.show(error.localizedDescription) }
+                        do {
+                            try await store.setRelationship(author, blocking: true, enabled: true)
+                            route.path.removeAll()
+                            if let onBlocked { onBlocked() } else { route.moderationReceipt = .blocked }
+                        } catch is CancellationError {} catch { Alerts.show(error.localizedDescription) }
                     }
                 }
             }

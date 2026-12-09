@@ -27,11 +27,28 @@ struct WalletCredit: Identifiable, Codable {
     var id: UUID { token }
 }
 
+struct TemplateUnlock: Codable {
+    let templateID: String
+    let title: String
+    let diamonds: Int
+    let environment: WalletEnvironment
+    let date: Date
+}
+
+struct WalletActivity: Identifiable {
+    let id: String
+    let title: String
+    let diamonds: Int
+    let date: Date
+}
+
 struct WalletLedger: Codable {
     let account: UUID
-    private let version: Int
+    private var version: Int
     var pending: [UUID: String]
     private(set) var credits: [WalletCredit]
+    private var templateUnlocks: [TemplateUnlock]?
+    var unlocks: [TemplateUnlock] { templateUnlocks ?? [] }
 
     init(account: UUID) {
         self.account = account
@@ -41,11 +58,27 @@ struct WalletLedger: Codable {
     }
 
     func balance(in environment: WalletEnvironment) throws -> Int {
-        try credits.lazy.filter { $0.environment == environment }.reduce(0) { sum, credit in
+        let total = try credits.lazy.filter { $0.environment == environment }.reduce(0) { sum, credit in
             let (next, overflow) = sum.addingReportingOverflow(credit.diamonds)
             guard credit.diamonds > 0, !overflow else { throw Self.readError }
             return next
         }
+        return try unlocks.lazy.filter { $0.environment == environment }.reduce(total) { remaining, unlock in
+            guard unlock.diamonds > 0, remaining >= unlock.diamonds else { throw Self.readError }
+            return remaining - unlock.diamonds
+        }
+    }
+
+    func owns(_ template: DrawingTemplate, in environment: WalletEnvironment) -> Bool {
+        unlocks.contains { $0.templateID == template.id && $0.environment == environment }
+    }
+
+    mutating func unlock(_ template: DrawingTemplate, in environment: WalletEnvironment) throws {
+        guard !owns(template, in: environment), template.price > 0 else { return }
+        guard try balance(in: environment) >= template.price else { throw Notice("You need more Diamonds to unlock this template.") }
+        templateUnlocks = unlocks + [TemplateUnlock(templateID: template.id, title: template.title,
+            diamonds: template.price, environment: environment, date: Date())]
+        version = 2
     }
 
     static func load(from url: URL, account: UUID) throws -> Self {
@@ -54,9 +87,13 @@ struct WalletLedger: Codable {
         catch let error as CocoaError where error.code == .fileReadNoSuchFile { return Self(account: account) }
         let ledger = try JSONDecoder().decode(Self.self, from: data)
         let tokens = Set(ledger.credits.map(\.token))
-        guard ledger.account == account, ledger.version == 1, tokens.count == ledger.credits.count,
+        let validVersion = (ledger.version == 1 && ledger.templateUnlocks == nil) ||
+            (ledger.version == 2 && ledger.templateUnlocks != nil)
+        guard ledger.account == account, validVersion, tokens.count == ledger.credits.count,
               tokens.isDisjoint(with: ledger.pending.keys) else { throw readError }
         for environment in WalletEnvironment.allCases {
+            let templates = ledger.unlocks.filter { $0.environment == environment }.map(\.templateID)
+            guard !templates.contains(""), Set(templates).count == templates.count else { throw readError }
             let ids = ledger.credits.filter { $0.environment == environment }.map(\.transactionID)
             guard !ids.contains(""), Set(ids).count == ids.count else { throw readError }
             _ = try ledger.balance(in: environment)

@@ -55,7 +55,7 @@ Migration `20261208094920_shared_item_interactions.sql` adds aggregate like and 
 
 A rolled-back transaction verified both directions between two QA accounts on each artist's published artwork and film. It covered duplicate likes and saves, totals, bookmark isolation, comments, replies, undo and invalid targets. A subsequent read found zero test comments. The iPhone 15 Tata QA UI test opened a published artwork and a shared film, read numeric reaction totals and entered an unsent comment in each sheet.
 
-On December 8, 2026, the six project-operated collection accounts added 26 signed editorial comments, 18 likes and nine bookmarks to other publishers' works and films. Their comments begin with “Collection note ·”. A catalog readback found a peer like, save and comment on each of the 20 published artworks and 12 films. Each recipient account could read its new notes and public reaction totals. The app shows the latest visible top-level comment under the artwork or film, with its author's name. Tapping the excerpt opens the full discussion.
+On December 8, 2026, the six project-operated collection accounts added 26 signed editorial comments, 18 likes and nine bookmarks to other publishers' works and films. Their comments begin with “Collection note ·”. A catalog readback found a peer like, save and comment on each of the 20 published artworks and 12 films. Each recipient account could read its new notes and public reaction totals. Artwork details show all visible comments and replies beneath the caption. The artwork comment button scrolls to that section. Films open the discussion in a sheet.
 
 On Tata QA, the signed-in UI test opened *At the flower stall* and *Kitchen dance break*. Both showed positive like, save and comment counts, and Iris Bell's excerpt on each item matched the author and text in its discussion.
 
@@ -73,9 +73,31 @@ The public portfolio includes earlier publications as well as the December 8 bat
 
 ### Moderation and account support
 
+In artwork discussions and film comment sheets, another artist's shared comments and replies can be reported from the More menu beside Reply. The form displays the selected text, keeps the reason available for retry, and submits the comment UUID under the `comment` report kind. The app confirms an open record for the signed-in artist before hiding the comment. The containing publication and other comments stay visible. The same report can be withdrawn in Settings.
+
+On December 9, 2026, the comment-reporting UI test passed on Tata QA (iPhone 15, iOS 26.3.1). It reported a temporary artwork comment and film reply, checked that the reply's parent remained visible, withdrew both reports in Settings, and found the artwork comment again after relaunch. A final database read found zero remaining fixture comments or reports.
+
 Settings → Reported content reads the signed-in artist’s reports. Tata deployed `20261209030738_withdraw_open_reports.sql` on December 9, 2026. The authenticated role can withdraw a report only when the current user owns it and its status is `open`. A read-only check confirmed row-level security is enabled, the anonymous role lacks delete permission, and all 15 migration versions and names match the repository.
 
+Migration `20261209061019_comment_report_snapshot.sql` records the visible comment text, author's display name and username, and reply flag before the report hides the comment. The trigger reads with the caller's permissions. Clients can read their own report snapshots and cannot supply or edit them. Settings displays the full text separately from the report reason and repeats the author and an excerpt when confirming withdrawal. If a legacy report has no recoverable source, its status, reason, date and applicable withdrawal action remain available.
+
+The migration was deployed with zero pre-existing comment reports. Rolled-back checks verified recoverable legacy data, an unavailable source, snapshot retention after source deletion, and isolation between accounts. The Tata QA UI test checked the exact text and byline of two reports in both the list and the withdrawal confirmation. Both withdrawals succeeded. The final database check found no remaining test comments or reports.
+
+Withdrawal matches the original creation timestamp at full precision so a stale confirmation cannot withdraw a newer report about the same subject. The client sends the plus sign in a UTC offset as `%2B`. With the same open QA report, the hosted API returned HTTP 400 (PostgreSQL `22007`) for a literal plus and HTTP 200 with one matching row for the encoded offset. The app removes the row from its history only after it receives the matching deletion receipt.
+
+The withdrawal regression test passed on Tata QA (iPhone 15, iOS 26.3.1). Cancel kept the temporary report in the list. Confirming withdrew it, and it stayed absent after relaunch. A separate database query confirmed that the temporary report was gone and the original open report was preserved.
+
 Operators review open records in public.tata_reports in chronological order using the project dashboard. Inspect the kind and subject, evaluate the content, then set status to removed or dismissed. Removed subjects are excluded by the read policies and the app visibility list. Pending reports hide content for the reporter. Blocks apply in both directions to visibility and direct sends. The private content filter checks submitted text and profile fields against operator-managed phrases. Staff must handle the review queue. An approved support contact is pending.
+
+Migration `20261209063822_publication_report_snapshot.sql` captures the title, display name and username of a reported artwork or film under the reporter's read permissions. Settings and the withdrawal dialog display that information after the report hides the publication. Built-in publications use the matching entry in Tata's catalog. Older reports with an unavailable source show the reason and an unavailable-content label. The production database contained no artwork or film reports when the migration ran.
+
+After an acknowledged report or block, the app shows a native confirmation with an OK button. In discussions, the report form closes before the confirmation appears so the artist can return to the same comment thread. The block confirmation appears on the originating tab.
+
+In the Films comment sheet, Reply and More sit beside the comment author's name, above the text. More offers Report for that comment or reply and Block artist for its author. Loading or refreshing the thread preserves the reader's position. Sending a comment scrolls to the new row.
+
+On Tata QA, the compact film overlay test opened Mira Finch's comment on Iris Bell's film in the default sheet. More was visible beside Mira's name and had a hit area of at least 44 × 44 points. The test opened the comment report form, opened the confirmation naming Mira as the block target, and cancelled both actions.
+
+Three UI tests passed on Tata QA (iPhone 15, iOS 26.3.1). They checked the artwork, film, comment and reply report confirmations, both publication titles and bylines in Settings and the withdrawal dialog, and the block confirmation followed by unblocking in Settings. A final database read found zero remaining test reports, comments or blocks.
 
 ### Agreements
 

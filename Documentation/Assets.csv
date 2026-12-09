@@ -151,4 +151,8 @@ alma-reed.imageset/alma-reed.jpg,Assets/Avatars/alma-reed.jpg,ImageGen / artists
 jun-park.imageset/jun-park.jpg,Assets/Avatars/jun-park.jpg,ImageGen / artists,5ca8c979403b898ae8c5f58a53c21ebe58f437452108db8729ffa0632c130ecb
 nora-vale.imageset/nora-vale.jpg,Assets/Avatars/nora-vale.jpg,ImageGen / artists,6a7bffa7db955193229b8c74a41c6a4532fbe04b8664690acc520f891ac8ff27
 theo-moss.imageset/theo-moss.jpg,Assets/Avatars/theo-moss.jpg,ImageGen / artists,244f98fb80fe61149e6c187fb10bbb3e060c5bbed3b6fac83d06ad3734424887
-AppIcon.appiconset/Tata.png,"Built-in ImageGen, generation exec-f05c536f-6a2b-48a6-84d1-0237b0ec00b0",Tata brand artwork,563c667e566cab103cff5f3e6953d4cb82f8a1ade10cf02ced18d468f43fb845
+AppIcon.appiconset/Tata.png,Owner-supplied 275/logo.png,Tata brand artwork,c74d135e49629342fe6eff93860165fc48c0436fd54123861956128a2013350e
+template-orchard-pear.dataset/strokes.json,Original editable Tata studio drawing,Tata line study,c3e194b1a3a20fca7ad661fb1d83928d4610af0d4b9987e3ff272d07677a0906
+template-harbor-sail.dataset/strokes.json,Original editable Tata studio drawing,Tata line study,8e6cef67a16559c548c733ab518e6304de63afb2ec70c2e7b77a1ed12a03d81e
+template-tulip-pitcher.dataset/strokes.json,Original editable Tata studio drawing,Tata line study,151cf65b888f507db564c14f8f60f4d02aa83ad57131546e753c35059f9636c0
+template-glasshouse.dataset/strokes.json,Original editable Tata studio drawing,Tata line study,fc6912acacaac70726e67a6a8e49ee3d242dbf279e5d4e62b3df1bda29f904dc

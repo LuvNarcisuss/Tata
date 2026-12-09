@@ -5,6 +5,8 @@
 	};
 	objectVersion = 56;
 	objects = {
+		DA7000000000000000000110 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingTemplate.swift; sourceTree = "<group>"; };
+		DA7000000000000000000210 = { isa = PBXBuildFile; fileRef = DA7000000000000000000110; };
 		DA7000000000000000000101 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletCatalog.swift; sourceTree = "<group>"; };
 		DA7000000000000000000201 = { isa = PBXBuildFile; fileRef = DA7000000000000000000101; };
 		DA7000000000000000000102 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletLedger.swift; sourceTree = "<group>"; };
@@ -286,6 +288,7 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 			path = Studio;
 			children = (
 				718B6D952F4DC46B7CC06260,
+				DA7000000000000000000110,
 				2C19BB3E22707E6BE08BADCE,
 				530821BBB4481211C6CA2D72,
 			);
@@ -356,6 +359,7 @@ A77A1100000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = A77
 				25BAD3190946F68A0DDFA006,
 				098DF8056A720C79D7AC9A07,
 				59A13E6EF04B08FD103861AC,
+				DA7000000000000000000210,
 				0CD20E614AF4B79C8B412174,
 				22A71927F0B38413B3EE8173,
 			);

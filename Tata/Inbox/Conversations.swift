@@ -7,6 +7,7 @@ struct InboxView: View {
     @State private var search = ""
     @Environment(\.scenePhase) private var phase
     @State private var refreshing = false
+    @State private var markingRead: Set<String> = []
     private func matches(_ text: String) -> Bool { search.isEmpty || text.localizedCaseInsensitiveContains(search) }
     private typealias Preview = (text: String, date: Date)
 
@@ -17,10 +18,18 @@ struct InboxView: View {
         let contacts = store.contacts.filter { artist in
             let recent = latest[artist.id]
             return (!store.service.available || recent != nil)
+                && store.inboxPreference(for: artist.id).includes(latest: recent?.date)
                 && (matches(artist.name) || matches("@" + artist.handle) || matches(recent?.text ?? "")
                     || matchingThreads.contains(artist.id))
-        }.sorted { (latest[$0.id]?.date ?? .distantPast) > (latest[$1.id]?.date ?? .distantPast) }
-        return ScrollView {
+        }.sorted { lhs, rhs in
+            let leftPinned = store.inboxPreference(for: lhs.id).isPinned
+            let rightPinned = store.inboxPreference(for: rhs.id).isPinned
+            if leftPinned != rightPinned { return leftPinned }
+            let leftDate = latest[lhs.id]?.date ?? .distantPast
+            let rightDate = latest[rhs.id]?.date ?? .distantPast
+            return leftDate == rightDate ? lhs.id < rhs.id : leftDate > rightDate
+        }
+        return List {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(spacing: 2) {
                     HStack {
@@ -32,19 +41,64 @@ struct InboxView: View {
                 }
                 SearchBox(hint: "Search conversations", text: $search)
                 Text("Conversations").font(.editorial(27)).padding(.top, 5)
-                if contacts.isEmpty { EmptyNote(title: "No matching conversations.") }
-                ForEach(contacts) { artist in
-                    ContactRow(artist: artist, subtitle: latest[artist.id]?.text ?? "Start a conversation", time: latest[artist.id]?.date, unread: store.unread[artist.id] ?? 0) {
-                        route.open(.chat(artist.id))
-                    }
-                }
-            }.padding(.horizontal, 20).padding(.bottom)
-        }.scrollDismissesKeyboard(.interactively).paperPage()
+            }
+            .buttonStyle(.plain)
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 8, trailing: 20))
+            .listRowSeparator(.hidden).listRowBackground(Paint.paper)
+            if contacts.isEmpty {
+                EmptyNote(title: "No matching conversations.")
+                    .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+                    .listRowSeparator(.hidden).listRowBackground(Paint.paper)
+            }
+            ForEach(contacts) { artist in
+                conversationRow(artist, preview: latest[artist.id])
+                    .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+                    .listRowSeparator(.hidden).listRowBackground(Paint.paper)
+            }
+        }.listStyle(.plain).buttonStyle(.automatic).scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.interactively).paperPage()
             .task { await refreshInbox() }
             .task(id: phase) {
                 if phase == .active { await store.service.observeMessages { await refreshInbox() } }
             }
             .refreshable { await refreshInbox() }
+    }
+
+    private func conversationRow(_ artist: Artist, preview: Preview?) -> some View {
+        let thread = artist.id
+        let preference = store.inboxPreference(for: thread)
+        let count = store.unread[thread] ?? 0
+        let isUnread = preference.isMarkedUnread || count > 0
+        return ContactRow(artist: artist, subtitle: preview?.text ?? "Start a conversation", time: preview?.date,
+                          unread: count, markedUnread: preference.isMarkedUnread, pinned: preference.isPinned) {
+            route.open(.chat(thread))
+        }
+        .foregroundStyle(Paint.ink)
+        .accessibilityIdentifier("inbox.thread." + thread)
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button("Delete", role: .destructive) {
+                store.perform {
+                    try store.updateInboxPreference(thread) {
+                        $0 = InboxPreference(hiddenThrough: preview?.date ?? .distantPast)
+                    }
+                }
+            }.tint(Paint.red)
+            Button(isUnread ? "Mark as read" : "Mark as unread") {
+                if isUnread {
+                    guard markingRead.insert(thread).inserted else { return }
+                    Task { @MainActor in
+                        defer { markingRead.remove(thread) }
+                        do { try await store.markInboxRead(thread) }
+                        catch { Alerts.show(error.localizedDescription) }
+                    }
+                } else {
+                    store.perform { try store.updateInboxPreference(thread) { $0.isMarkedUnread = true } }
+                }
+            }.tint(Paint.blue).disabled(markingRead.contains(thread))
+            Button(preference.isPinned ? "Unpin" : "Pin") {
+                store.perform { try store.updateInboxPreference(thread) { $0.isPinned.toggle() } }
+            }.tint(Paint.secondary)
+        }
     }
 
     private func refreshInbox() async {
@@ -79,6 +133,8 @@ struct ContactRow: View {
     let subtitle: String
     var time: Date?
     var unread = 0
+    var markedUnread = false
+    var pinned = false
     let action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -87,11 +143,18 @@ struct ContactRow: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(artist.name).font(.label(16)).fontWeight(.medium)
+                        if pinned {
+                            Image(systemName: "pin.fill").font(.caption).foregroundStyle(Paint.secondary)
+                                .accessibilityLabel("Pinned")
+                        }
                         Spacer()
                         if let time { Text(time, style: .time).font(.meta()) }
                         if unread > 0 {
                             Text(String(unread)).font(.meta()).foregroundStyle(.white).padding(5).background(Paint.blue, in: Capsule())
                                 .accessibilityLabel("\(unread) unread messages")
+                        } else if markedUnread {
+                            Circle().fill(Paint.blue).frame(width: 10, height: 10)
+                                .accessibilityLabel("Unread")
                         }
                     }
                     Text(subtitle).font(.label(13)).foregroundStyle(Paint.secondary).lineLimit(2)
@@ -303,6 +366,7 @@ struct ConversationView: View {
                 if phase == .active { await store.service.observeMessages { await refresh() } }
             }
             .task(id: thread) {
+                store.perform { try store.updateInboxPreference(thread) { $0.isMarkedUnread = false } }
                 await refresh()
                 while store.service.available && !Task.isCancelled {
                     do { try await Task.sleep(for: .seconds(12)) } catch { break }

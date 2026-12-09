@@ -99,18 +99,19 @@ struct WalletView: View {
         .sheet(isPresented: $showingActivity) {
             VStack(alignment: .leading, spacing: 16) {
                 SheetTitle(title: "Recent activity")
-                if wallet.activity.isEmpty { EmptyNote(title: "No purchases yet.") }
+                if wallet.activity.isEmpty { EmptyNote(title: "No activity yet.") }
                 ScrollView {
                     VStack(spacing: 12) {
                         ForEach(wallet.activity) { entry in
                             HStack {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("Diamonds added").font(.label(16))
+                                    Text(entry.title).font(.label(16))
                                     Text(entry.date.formatted(date: .abbreviated, time: .shortened))
                                         .font(.label(13)).foregroundStyle(Paint.secondary)
                                 }
                                 Spacer()
-                                Text("+\(entry.diamonds.formatted())").font(.label(18)).bold().foregroundStyle(Paint.blue)
+                                Text(entry.diamonds.formatted(.number.sign(strategy: .always())))
+                                    .font(.label(18)).bold().foregroundStyle(Paint.blue)
                             }
                             Rule()
                         }

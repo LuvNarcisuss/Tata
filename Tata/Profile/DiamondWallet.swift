@@ -33,8 +33,37 @@ final class DiamondWallet: NSObject, ObservableObject, SKPaymentTransactionObser
         return try? ledger.balance(in: environment)
     }
 
-    var activity: [WalletCredit] {
-        ledger?.credits.filter { $0.environment == environment }.sorted { $0.date > $1.date } ?? []
+    var activity: [WalletActivity] {
+        guard let ledger, let environment else { return [] }
+        let credits = ledger.credits.filter { $0.environment == environment }.map {
+            WalletActivity(id: $0.token.uuidString, title: "Diamonds added", diamonds: $0.diamonds, date: $0.date)
+        }
+        let spending = ledger.unlocks.filter { $0.environment == environment }.map {
+            WalletActivity(id: $0.templateID, title: $0.title, diamonds: -$0.diamonds, date: $0.date)
+        }
+        return (credits + spending).sorted { $0.date > $1.date }
+    }
+
+    func owns(_ template: DrawingTemplate) -> Bool {
+        guard signedIn, let environment, let ledger else { return false }
+        return ledger.owns(template, in: environment)
+    }
+
+    func templatePriceLabel(_ template: DrawingTemplate) -> String {
+        if template.price == 0 { return "Free" }
+        return owns(template) ? "Unlocked" : "\(template.price) Diamonds"
+    }
+
+    func unlock(_ template: DrawingTemplate, account owner: UUID, confirmedIn: WalletEnvironment) throws -> Int? {
+        guard signedIn, account == owner, let environment, var next = ledger else {
+            throw Notice("Open your wallet to verify your Diamond balance.")
+        }
+        guard confirmedIn == environment else { throw Notice("Your wallet changed. Choose the template again.") }
+        guard template.price > 0, !next.owns(template, in: environment) else { return nil }
+        try next.unlock(template, in: environment)
+        let remaining = try next.balance(in: environment)
+        try save(next)
+        return remaining
     }
 
     private var signedIn: Bool {

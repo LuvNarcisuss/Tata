@@ -18,7 +18,8 @@ final class PortfolioStore: ObservableObject {
     @Published var relationshipsLoaded = false
     @Published var blocks: Set<String> = []
     @Published var hiddenItems: Set<String> = []
-    @Published var unread: [String: Int] = [:]
+    @Published private(set) var unread: [String: Int] = [:]
+    private var unreadRequest = UUID()
     @Published var socialWrites: Set<String> = []
     var socialReadID = UUID()
     private(set) var markVersions: [String: Int] = [:]
@@ -186,11 +187,11 @@ final class PortfolioStore: ObservableObject {
         }
     }
 
-    func refreshInteractions(for id: String) async {
+    func refreshInteractions(for id: String) async throws {
         guard service.available else { return }
         async let discussion: Void = refreshComments(for: id)
         if !savingReactions.contains(id) { try? await readReactions(for: id) }
-        _ = try? await discussion
+        try await discussion
     }
 
     private func readReactions(for id: String) async throws {
@@ -317,9 +318,15 @@ final class PortfolioStore: ObservableObject {
         return value
     }
 
-    func createDrawing(format: CanvasFormat, paper: Stock) throws {
+    func createDrawing(format: CanvasFormat, paper: Stock, template: DrawingTemplate?, wallet: DiamondWallet) throws {
+        if let template, template.price > 0 {
+            guard wallet.ledger?.account == service.account, wallet.owns(template) else {
+                throw Notice("Choose this template again to verify its unlock.")
+            }
+        }
+        let document = try template?.drawing(format: format, paper: paper) ?? Drawing(format: format, paper: paper)
         if easel.dirty { try saveDrawing() }
-        let value = try persistDrawing(Drawing(format: format, paper: paper))
+        let value = try persistDrawing(document)
         easel.open(value)
     }
 
@@ -474,7 +481,43 @@ final class PortfolioStore: ObservableObject {
         let result = try await (people, latest)
         directory = result.0
         messagePreviews = result.1
-        unread = try await service.unreadCounts()
+        try await refreshUnreadCounts()
+    }
+
+    func refreshUnreadCounts() async throws {
+        let request = UUID()
+        unreadRequest = request
+        let counts = try await service.unreadCounts()
+        if unreadRequest == request { unread = counts }
+    }
+
+    func inboxPreference(for thread: String) -> InboxPreference {
+        library.inboxPreferences?[thread] ?? InboxPreference()
+    }
+
+    func updateInboxPreference(_ thread: String, _ edit: (inout InboxPreference) -> Void) throws {
+        var preference = inboxPreference(for: thread)
+        let previous = preference
+        edit(&preference)
+        guard preference != previous else { return }
+        try saveState { state in
+            var preferences = state.inboxPreferences ?? [:]
+            preferences[thread] = preference == InboxPreference() ? nil : preference
+            state.inboxPreferences = preferences
+        }
+    }
+
+    func markInboxRead(_ thread: String) async throws {
+        if service.available, (unread[thread] ?? 0) > 0 {
+            let preview = messagePreviews[thread]
+            let cached = library.messages.filter { $0.thread == thread && $0.hasServerTime == true && $0.receipt != nil }
+                .max { $0.time < $1.time }
+            let receipt = (cached?.time ?? .distantPast) > (preview?.created_at ?? .distantPast)
+                ? cached?.receipt : preview?.id
+            guard let receipt else { throw Notice("Refresh the inbox and try again.") }
+            try await readThread(thread, message: receipt)
+        }
+        try updateInboxPreference(thread) { $0.isMarkedUnread = false }
     }
 
     func refreshMessageContacts() async throws {
